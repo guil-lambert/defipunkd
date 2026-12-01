@@ -1,0 +1,589 @@
+{
+  "schema_version": 4,
+  "slug": "kinetic",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "off-chain-only",
+  "grade": "unknown",
+  "headline": "78 Flare addresses catalogued from the official docs: core pool, 2 isolated markets, timelocks, oracles and feeds; no on-chain reads possible.",
+  "short_headline": "78 contracts on Flare (docs-sourced)",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Explorer name-tag search was not completed. The one flare-explorer.flare.network address page I fetched (the docs-listed 'Admin' address) returned only page metadata with no body. No searchHandler or site: explorer queries returned usable pages."
+      },
+      {
+        "code": "D2",
+        "text": "Canonical deployments page found at docs.kinetic.market/contracts-and-api-documentation. It lists roughly 78 distinct Flare addresses in four sections: core pool, ISO market FXRP-USDT0-STFXRP, ISO market JOULE-USDC-FLR, and FTSO feeds. All of them are recorded in admin_addresses."
+      },
+      {
+        "code": "D3",
+        "text": "The WatchPug audit (2024-04-11) was opened. It has no address table. It records only the repo (kinetic-market/money-market-contracts) and the audited commit 8dc229b2af86eec5ff55742f455904faee451e3e. Contracts mentioned include ProtocolFTSOOracle, OverridablePriceOracle (owner-settable override prices, per finding WP-I7), esProtocol, GenesisPoolStakingContract and ProtocolTokenSaleDistributor."
+      },
+      {
+        "code": "D4",
+        "text": "A direct fetch of the GitHub repos was rejected by the tool allowlist. A search surfaced the org page and the public repo name 'public-money-market-contracts'. No deployment artifacts were walked and no SHA was pinned for deployments."
+      },
+      {
+        "code": "D5",
+        "text": "Only one chain is pinned (Flare). All addresses are on Flare. Kinetic also has a Stellar/Soroban deployment (k2lend.com) that is not in protocol.chains and was not enumerated."
+      },
+      {
+        "code": "D6",
+        "text": "The docs list no factory. The markets look like a Compound-style Unitroller/comptroller design, with kTokens listed individually in the docs. Flare (chainId 14) is not a supported DeFiPunkd API chain, so getAllMarkets could not be read and no children were enumerated."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned from docs labels only, with tentative classifications. Timelock, proxy-admin and admin roles are label-derived. No bytecode was read, so actor_class is 'unknown' throughout."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses appears in the fetched docs page body. Addresses seen only in search snippets (the Bifrost assets PR) are not included, except where they also appear in the docs page."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is unknown. I walked the official docs contracts page and the WatchPug audit, and catalogued about 78 Flare addresses. Explorer, GitHub and on-chain reads were blocked or unsupported."
+  },
+  "evidence": [
+    {
+      "url": "https://docs.kinetic.market/contracts-and-api-documentation",
+      "shows": "Official deployed-contracts page. It lists core-pool addresses (Deployer, Admin, JOULE + proxy admin + implementations, Kii, Unitroller, Comptroller, oracles, rewards, Lens, kTokens, SparkDEX Liquidator and three timelocks), the ISO FXRP-USDT0-STFXRP market, the ISO JOULE-USDC-FLR market, and FTSO feeds. Role labels are the docs' own and are not verified on-chain.",
+      "chain": "Flare"
+    },
+    {
+      "url": "https://docs.kinetic.market/",
+      "shows": "Docs home. Confirms the docs site and describes Kinetic as a lending protocol with overcollateralized borrowing and market-driven rates on Flare and Soroban.",
+      "chain": "Flare"
+    },
+    {
+      "url": "https://kinetic.market",
+      "shows": "Website. Links to docs.kinetic.market, the audit PDF, the Flare app (app.kinetic.market) and a separate Stellar app (k2lend.com). Lists the Hypernative and HackenProof reports.",
+      "chain": "Flare"
+    },
+    {
+      "url": "https://kinetic.market/docs/Kinetic-audit-reports.pdf",
+      "shows": "WatchPug audit report dated 2024-04-11 for repo kinetic-market/money-market-contracts at commit 8dc229b2af86eec5ff55742f455904faee451e3e. It has no address scope table. It notes that OverridablePriceOracle prices are owner-settable.",
+      "commit": "8dc229b2af86eec5ff55742f455904faee451e3e"
+    },
+    {
+      "url": "https://flare-explorer.flare.network/address/0xd8575Ff9eBEDC5becaa6DaCE50B7fdbFa1276352",
+      "shows": "Flare explorer page for the docs-listed 'Admin' address. Fetch returned page metadata only, with no balance, code or labels. It confirms the page exists but nothing more.",
+      "chain": "Flare",
+      "address": "0xd8575Ff9eBEDC5becaa6DaCE50B7fdbFa1276352"
+    },
+    {
+      "url": "https://github.com/kinetic-market",
+      "shows": "Search-result-sourced (page not fetched directly). The kinetic-market GitHub org lists public-money-market-contracts (Solidity) and a DefiLlama-Adapters fork.",
+      "chain": "Flare"
+    },
+    {
+      "url": "https://hackenproof.com/audit-programs/kinetic-audit-contest",
+      "shows": "Search-result-sourced (page not fetched directly). The HackenProof audit contest scope is github.com/kinetic-market/public-money-market-contracts at commit b32284b26eeb159f6d6a66b35b920b003279280b.",
+      "commit": "b32284b26eeb159f6d6a66b35b920b003279280b"
+    }
+  ],
+  "unknowns": [
+    "D1: explorer name-tag search not performed. A direct fetch of a flare-explorer address page returned metadata only. No flarescan.com searchHandler or site: query returned usable address-tag pages.",
+    "D1-offchain: on-chain verification of any address (bytecode, owner, proxy slots) was not possible this run. Flare (chainId 14) is not in the DeFiPunkd supported-chain list, and the surfacer allowlist had no pinned addresses.",
+    "D4: github.com/kinetic-market and github.com/kinetic-market/money-market-contracts could not be fetched (allowlist rejection). The public repo is 'public-money-market-contracts' (from search results). Deployment artifacts, deployments.json and README tables were not checked and no deployment SHA was pinned.",
+    "D5: Soroban/Stellar deployment (k2lend.com) is outside protocol.chains and was not enumerated. Flare is the only chain with addresses surfaced.",
+    "D6: no factory identified. Compound-style Unitroller getAllMarkets could not be read (Flare chainId 14 unsupported by the read API). Markets are known only as kTokens/iso-tokens listed in the docs; there are no more than 50 children.",
+    "D3: the WatchPug audit gives no deployed addresses. The Hypernative blog, ShapeShifter drive PDF and HackenProof PDF linked from the website were not opened. The Halborn audit is listed as 'Coming Soon'.",
+    "D8: the docs ISO JOULE table lists USDC.e as 0xFbDa5F676cB37624f28265A144A48B0d6e87d, which is not a full 20-byte address. It was excluded from admin_addresses.",
+    "D8: the docs list isoJOULE and JOULE (ISO table) at the same address 0x7B6fCf27E6Fc63aaee93295b8d116EefF11983D3, while the core table lists JOULE at 0xE6505f92583103AF7ed9974DEC451A7Af4e3A3bE. This is ambiguous (possibly a docs error) and the voting token is not confirmed.",
+    "D2: the docs 'Admin' (0xd8575Ff9eBEDC5becaa6DaCE50B7fdbFa1276352), 'Deployer' and PauseGuardian addresses were not read, so whether they are EOAs or multisigs is unknown. Timelock delays and owners were not read.",
+    "D2: governance forum, bug bounty URL (HackenProof is an audit contest, not confirmed as a live bounty) and security contact were not found in fetched pages.",
+    "D2: voting_token not set. JOULE is listed in docs as a token, but its role as a governance token was not confirmed from a fetched primary source."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/kinetic-market"
+    ],
+    "docs_url": "https://docs.kinetic.market",
+    "audits": [
+      {
+        "firm": "WatchPug",
+        "url": "https://kinetic.market/docs/Kinetic-audit-reports.pdf",
+        "date": "2024-04-11"
+      }
+    ],
+    "deployed_contracts_doc": "https://docs.kinetic.market/contracts-and-api-documentation",
+    "admin_addresses": [
+      {
+        "chain": "Flare",
+        "address": "0x38DD5f83556825A2c23a65bd4c3bB10aBa33C221",
+        "role": "other (Deployer, docs label)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xd8575Ff9eBEDC5becaa6DaCE50B7fdbFa1276352",
+        "role": "admin (docs label 'Admin')",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xE6505f92583103AF7ed9974DEC451A7Af4e3A3bE",
+        "role": "token (JOULE, proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x12d5c8B8C0e9708E92342d7Ab6394Ca62B6c04D0",
+        "role": "proxy_admin (JOULE Proxy Admin)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x6C8fF0Ee51aF014c8B12D1D5F040A13f73B633fe",
+        "role": "other (JOULE Implementation)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xEE15da0edB70FC6D98D03651F949FcCc2C4e1E80",
+        "role": "other (JOULE ImplementationV2)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xd38220CFF996A73E9110aacA64e02d581B83A0CD",
+        "role": "token (Kii)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xDFa53C46bBB84aB0Fb580BDE6F576970F3482E03",
+        "role": "other (Kii Implementation)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xEA056C4Fbd622fee1338ec01E223bF63E4531FC6",
+        "role": "other (Kii ImplementationV2)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x403b2e427DE4D62DD42082f525b59D838aD5300C",
+        "role": "other (Rebates Off-Chain Wallet)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x4c88B927b574635D3efe5C589f8C11e53b28Dc01",
+        "role": "other (Kii Staking Rewards Off-Chain Wallet)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x67f6506eda989b1ad6ae7706F5D1E75dec219C7f",
+        "role": "oracle (Univ2OracleAddress)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x9747AAA69ea860FBC39c0f73199B5769FAaBCC2A",
+        "role": "other (RedeemBurnRateCalculator)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x8041680Fb73E1Fe5F851e76233DCDfA0f2D2D7c8",
+        "role": "other (Unitroller proxy, core pool comptroller; users call this)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xeC7e541375D70c37262f619162502dB9131d6db5",
+        "role": "other (Comptroller implementation, core pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x5fa1B6Cdc8E46BfFEed066E1ECd92F90C663e8CC",
+        "role": "other (LiquidatorWhiteList)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xC1d7029C970d9B683Da9d37b49d84D081dbeD54c",
+        "role": "oracle (ProtocolFTSOV3Oracle)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xb52aB55F9325B4522c3bdAc692D4F21b0CbA05Ee",
+        "role": "other (Lending Rebates Rewards)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x5896c198e445E269021B04D7c84FA46dc2cEdcd8",
+        "role": "other (Borrow Rebates Rewards)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1218b178e170E8cfb3Ba5ADa853aaF4579845347",
+        "role": "other (Kii Staking Rewards)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xcB10E547aB931fe12D3df5BF3f2f9D596Ab1A181",
+        "role": "other (Lens, core)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x12e605bc104e93B45e1aD99F9e555f659051c2BB",
+        "role": "token (sFLR underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xFbDa5F676cB37624f28265A144A48B0d6e87d3b6",
+        "role": "token (USDC.e underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x0B38e83B86d491735fEaa0a791F65c2B99535396",
+        "role": "token (USDT underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1502FA4be69d526124D453619276FacCab275d3D",
+        "role": "token (wETH underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x26A1faB310bd080542DC864647d05985360B16A5",
+        "role": "token (FLRETH underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x5C2400019017AE61F811D517D088Df732642DbD0",
+        "role": "pool (kwETH market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x291487beC339c2fE5D83DD45F0a15EFC9Ac45656",
+        "role": "pool (ksFLR market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xDEeBaBe05BDA7e8C1740873abF715f16164C29B8",
+        "role": "pool (kUSDC.e market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1e5bBC19E0B17D7d38F318C79401B3D16F2b93bb",
+        "role": "pool (kUSDT market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x26d460c3Cf931Fb2014FA436a49e3Af08619810e",
+        "role": "token (rFLR)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x40eE5dfe1D4a957cA8AC4DD4ADaf8A8fA76b1C16",
+        "role": "pool (kFLRETH market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xe7cd86e13AC4309349F30B3435a9d337750fC82D",
+        "role": "token (USDT0 underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x76809aBd690B77488Ffb5277e0a8300a7e77B779",
+        "role": "pool (kUSDT0 market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xb84F771305d10607Dd086B2f89712c0CeD379407",
+        "role": "pool (kFLR market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xAA4897Cb9D3f43a766868c7e4786B00D25f2b0Dd",
+        "role": "other (SparkDEX Liquidator, core)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x81274d9250C8a36c62d3F45F18BD34D44D433b45",
+        "role": "timelock (UnitrollerTimelockupgrader)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x8f39EC8683Ff5af8f8Ad18563981f2C020E7EF32",
+        "role": "timelock (UnitrollerOracleSetterTimelock)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x58B1b315319CE94FFF3a665E2C4a7F61375aABa8",
+        "role": "timelock (ProtocolFTSOV2Oracle Timelock, oracle admin)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x15F69897E6aEBE0463401345543C26d1Fd994abB",
+        "role": "other (Unitroller proxy, ISO market FXRP-USDT0-STFXRP)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x35aFf580e53d9834a3a0e21a50f97b942Aba8866",
+        "role": "other (Comptroller implementation, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x3f9cAA90c4D0c2D776620c9cbbe7bC60Dc053B61",
+        "role": "other (Comptroller LibAllowList, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x16B9013562bA176e2C95e34AaFD95E3DE9755997",
+        "role": "other (Liquidator Allower, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x61f77Ef0064736Ffa68c31D960E55BAf67F79A4b",
+        "role": "oracle (Protocol FTSOV3Oracle, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xD1b7A5eFa9bd88F291F7A4563a8f6185c0249CB3",
+        "role": "pool (ISO FXRP market token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xE625338E3778B63B11D1aE7aB26E435fCb8f1664",
+        "role": "other (ISO FXRP interest rate model)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xad7e7989796414c9572da9854DEb1B920724fd09",
+        "role": "pool (ISO USDT0 market token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xcd0c4E62Ee9278eB7D695F98A401688Db02FC66d",
+        "role": "other (ISO USDT0 interest rate model)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xAd552A648C74D49E10027AB8a618A3ad4901c5bE",
+        "role": "token (FXRP underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x553e7b78812D69fA30242E7380417781125C7AC7",
+        "role": "other (Lens, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x5C37a9c61d7c9349b399EDc78f00AA90710b2B75",
+        "role": "guardian (Pause Guardian, ISO FXRP market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x4C18Ff3C89632c3Dd62E796c0aFA5c07c4c1B2b3",
+        "role": "token (STFXRP underlying)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x870f7B89F0d408D7CA2E6586Df26D00Ea03aA358",
+        "role": "pool (isoSTFXRP market token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1F2C362620aaf9a49a4260E5f4B7507a7cf6290a",
+        "role": "other (Rebates Off-Chain Wallet, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x0E90f69aaE741371DB0AE997BC6B3138298dd12D",
+        "role": "other (Liquidator Deployer, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x73280E02B8563316c207914Cb08859623d6aF1AF",
+        "role": "other (SparkDEX Liquidator, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x130d095BEA1dECbD5941D37FC33Bf462367eeb59",
+        "role": "guardian (PauseGuardian, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xDcce91d46Ecb209645A26B5885500127819BeAdd",
+        "role": "other (Unitroller proxy, ISO market JOULE-USDC-FLR)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x64855600E74ce5cBA0C2A6401dBEe5Af9CCbE64f",
+        "role": "other (ComptrollerLib AllowList, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x851122a71d584F201A496674f56b6367567b83Fc",
+        "role": "other (ComptrollerLib, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x7c772A60CaB5e986ECDA9699438cD334244Bcf9F",
+        "role": "other (ComptrollerV2, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x2439a2DA4e8c3FEC51E64f8139c0c558F2144318",
+        "role": "other (LiquidatorWhiteList, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x30eDf82B2B75BbBf8e0b04b0F59086d321af964D",
+        "role": "oracle (ProtocolFTSOV2Oracle, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x7B6fCf27E6Fc63aaee93295b8d116EefF11983D3",
+        "role": "token (JOULE per ISO table; also listed as isoJOULE; ambiguous)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xd7291D5001693d15b6e4d56d73B5d2cD7eCfE5c6",
+        "role": "pool (isoFLR market token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1bb34A8360A09f3166574A331B941CD7E4463aB7",
+        "role": "pool (isoUSDC market token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x78a281a345925FbA8a6364b30280F68caD5f6018",
+        "role": "other (isoFLR interest rate model)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xF105aff328B4a8D00Eb6F7e992346294E5bF2938",
+        "role": "other (isoUSDCe interest rate model)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1277194c0A3D557A419A2469935D82712B3F6C8D",
+        "role": "other (isoJOULE interest rate model)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x9cc8BFe73a68FE350Ad847081A8dA1a3B8cB27E2",
+        "role": "other (Erc20Delegate, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xeb61a2fbC66E45BD5E765A8b810b092d958eaD62",
+        "role": "other (CNativeDelegator, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x4087D9625aF15dc5681990D1B8FE568cD9278112",
+        "role": "other (Maximillion, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xA3fC6CbC28E6B1A4f40F74326c8A924C982Bb138",
+        "role": "other (Lens, ISO JOULE market)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xbeCbA3ae453278574304DCb405a7f54a6155E0C4",
+        "role": "oracle (USDT Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x1F31ba729A6A544DeEa2d405D98B066e3efE53FD",
+        "role": "oracle (ETH Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x799efB666d14739F3A6aF0b702405A94bb7F96F7",
+        "role": "oracle (FLR Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0x981978c6D5753667bfC1a1856d8119482B7ceBF5",
+        "role": "oracle (USDC Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Flare",
+        "address": "0xe834543C53A11216a8434c545B7040A94217CB85",
+        "role": "oracle (BTC Price Feed)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "upgradeable",
+    "about": "Kinetic is an overcollateralized money market on Flare where users supply assets to earn interest (receiving kTokens) and borrow against collateral. Interest rates are set by utilization. Pricing uses Flare's FTSO oracle, and there are a core pool plus isolated (ISO) markets such as FXRP-USDT0-STFXRP and JOULE-USDC-FLR. The docs list Unitroller proxy / Comptroller implementation, JOULE proxy-admin and timelock contracts, so the upgradeability value is derived from docs labels and not verified on-chain."
+  }
+}
