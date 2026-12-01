@@ -1,0 +1,105 @@
+{
+  "schema_version": 4,
+  "slug": "vaulta-rex",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "off-chain-only",
+  "grade": "unknown",
+  "headline": "15 EOS-native accounts catalogued for Vaulta REX from docs and a GitHub repo; no live on-chain state read.",
+  "short_headline": "15 EOS accounts, docs-sourced only",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "No explorer page was fetched. Searches surfaced only snippets from eosflare.io, eoseyes and similar explorers, so nothing from them is recorded as an address. EOS accounts are named, not 0x addresses, and EOS is not a supported chainId of the DeFiPunkd read API."
+      },
+      {
+        "code": "D2",
+        "text": "The EOS Network docs staking 'Contracts' page names eosio.system (staking logic), eosio.reward (reward dispersal) and eosio.rex (holds all staking funds). The Vaulta gitbook 'System Accounts' page lists the other system accounts by name. Neither page gives on-chain addresses or hashes."
+      },
+      {
+        "code": "D3",
+        "text": "No audit links were pinned. The fetched EOS-Nation/eos-rex-2.0 repo listing contains a BlockSec report file (blocksec_eos_rex_v1.0-signed.pdf), but I did not open it."
+      },
+      {
+        "code": "D4",
+        "text": "The EOS-Nation/eos-rex-2.0 README (archived repo, fetched) describes the REX 2.0 upgrade. It names eosio, eosio.fees, eosio.reward, eosio.bpay, eosio.saving, eosio.grants, eoslabs.io and eosio.rex, and shows the upgrade was done via MSIG. It has no 0x-style addresses or deployment JSON, and no commit SHA was pinned."
+      },
+      {
+        "code": "D5",
+        "text": "Single chain (EOS/Vaulta). The accounts were catalogued by account name from docs."
+      },
+      {
+        "code": "D6",
+        "text": "No factory contracts exist in the REX design as documented. REX positions are rows in the eosio.system tables (rexbal, rexfund, rexpool, rexretpool, rexmaturity)."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned tentatively from docs text. actor_class is 'unknown' for most accounts because no account permissions or bytecode were read."
+      },
+      {
+        "code": "D8",
+        "text": "Every admin_addresses entry traces to a fetched docs or GitHub page. Explorer-snippet-only sightings (e.g. eosio.rex balance figures) are kept out of admin_addresses and listed in unknowns."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is always unknown. I walked the EOS Network docs, the Vaulta gitbook and the EOS-Nation REX 2.0 repo, and catalogued 15 EOS-native accounts by name. No explorer or on-chain state was read."
+  },
+  "evidence": [
+    {
+      "url": "https://eosauthority.com/rex/statistics?network=eos",
+      "shows": "Protocol website probe: the fetch succeeded but returned only a page shell and footer with no contract or account data. It does not identify any account."
+    },
+    {
+      "url": "https://docs.eosnetwork.com/docs/latest/advanced-topics/staking/contracts/",
+      "shows": "Staking involves eosio.system (system and staking contract), eosio.reward (reward dispersal) and eosio.rex (account that holds all funds in the staking protocol). Deposit transfers funds to eosio.rex. The reward contract's strategies are changed by a 15/21 block-producer multisig. The eosio.rex contract is record-keeping only (empty result actions).",
+      "chain": "EOS"
+    },
+    {
+      "url": "https://docs.eosnetwork.com/docs/latest/advanced-topics/staking/token-flows/",
+      "shows": "Reward flow: block producers claim from the system contract into eosio.saving. Eosio.saving distributes to Vaulta Labs, the Vaulta Foundation and the staking-rewards bucket under splits set by a 15/21 BP multisig. The staking bucket goes to eosio.reward, whose distribute action calls donatetorex on the system contract. User stakes are forwarded to eosio.rex for accounting.",
+      "chain": "EOS"
+    },
+    {
+      "url": "https://docs.eosnetwork.com/docs/latest/advanced-topics/upgrading-to-vaulta/",
+      "shows": "core.vaulta is the new system contract and also the token contract for A and the EOS-to-A swap contract. It wraps the old eosio system contract. EOS goes through eosio.token. Staked EOS in REX is swapped to A automatically on withdrawal.",
+      "chain": "EOS"
+    },
+    {
+      "url": "https://vaulta.gitbook.io/vaulta-guides/accounts/vaulta-native-accounts/system-accounts",
+      "shows": "Table of system accounts with roles: eosio, eosio.msig, eosio.wrap, eosio.token, eosio.names, eosio.bpay, eosio.prods, eosio.ram, eosio.ramfee, eosio.saving, eosio.stake, eosio.vpay, eosio.rex (no contract; tracks fees and balances for REX actions) and eosio.evm.",
+      "chain": "EOS"
+    },
+    {
+      "url": "https://github.com/EOS-Nation/eos-rex-2.0",
+      "shows": "Archived repo (archived Dec 3, 2025) for the REX 2.0 / system contract v3.5.0 upgrade. The README gives the eosio.saving to eosio.reward to eosio.rex flow and names eosio.fees, eosio.bpay, eosio.grants and eoslabs.io. It lists the MSIG steps that deployed eosio, eosio.fees, eosio.reward and eosio.bpay and set REX maturity to 21 buckets. The file listing includes blocksec_eos_rex_v1.0-signed.pdf. No commit SHA was pinned.",
+      "chain": "EOS"
+    }
+  ],
+  "unknowns": [
+    "D1-offchain: No explorer page (eosauthority.com account pages, unicove.com, eosflare.io, eoseyes) was successfully fetched. Searches returned only snippets, so no explorer-sourced address is recorded. The DeFiPunkd read API supports no EOS chainId, so no on-chain read was possible.",
+    "D1: Snippets from eosflare.io and defiob.com suggest eosio.rex, eosio, core.vaulta and eosio.stake hold large balances. These were not fetched, so no balances are recorded and no D8-grade claims rely on them.",
+    "D2: No canonical page listing deployed account permissions or contract hashes was found. The gitbook system-accounts page lists names only.",
+    "D3: The BlockSec audit PDF (https://github.com/EOS-Nation/eos-rex-2.0/blob/main/blocksec_eos_rex_v1.0-signed.pdf) was not opened. Its date, scope and the contract versions it covers are unknown. It likely audits the REX 2.0 upgrade (audit-era), but this is unverified.",
+    "D4: The vaultafoundation/system-contracts repo, linked from the token-flows docs page, could not be fetched because the fetch tool rejected the URL. The eosnetworkfoundation/eos-system-contracts and eosnetworkfoundation/eosio.reward repos are linked from the fetched EOS-Nation README but were not fetched. No pinned commit SHA was obtained, so github in protocol_metadata lists only the fetched repo.",
+    "D5: Only the EOS chain is in scope and was covered by name. No explorer-verified account list exists in this run.",
+    "D6: Not applicable (no factory pattern documented). REX rows live in eosio.system tables, and no table contents were read.",
+    "D7: Account permissions, controlling authorities and active/owner keys were not read for any account, so actor_class is 'unknown' except where the docs state the governing multisig. The control slice should read the eosio, eosio.reward and eosio.rex permissions via a public EOS API and explorer.",
+    "D8: The address field in admin_addresses uses EOS account names because no 0x addresses exist on this chain. Downstream tooling may need an EOS-aware handler."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/EOS-Nation/eos-rex-2.0"
+    ],
+    "docs_url": "https://docs.eosnetwork.com/docs/latest/advanced-topics/staking/contracts/",
+    "audits": [],
+    "deployed_contracts_doc": "https://vaulta.gitbook.io/vaulta-guides/accounts/vaulta-native-accounts/system-accounts",
+    "admin_addresses": [],
+    "upgradeability": "upgradeable",
+    "about": "Vaulta REX is the Resource Exchange built into the Vaulta (formerly EOS) system contract. Users deposit and stake the network token (A, or legacy EOS) to receive REX shares and earn staking rewards, then unstake over a 21-day maturity period and sell and withdraw. Staking rewards come from a pre-allocated staking-rewards bucket routed via eosio.saving and eosio.reward into the REX pool, and all staked funds are accounted for in the eosio.rex account."
+  }
+}

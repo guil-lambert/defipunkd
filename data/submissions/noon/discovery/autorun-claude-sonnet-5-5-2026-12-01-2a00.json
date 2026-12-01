@@ -1,0 +1,447 @@
+{
+  "schema_version": 4,
+  "slug": "noon",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "mixed",
+  "grade": "unknown",
+  "headline": "49 contract/wallet addresses catalogued across Ethereum, zkSync Era, Sophon, TAC, Base, HyperEVM, Citrea, Berachain and BSC from Noon's official docs; 9 timelocks, 5 bridge-limiter/ops entries flagged for control review.",
+  "short_headline": "49 addresses across 9 chains",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "No explorer name-tag searchHandler fetch was made. One Etherscan address page (Ethereum Upgrade Timelock) was fetched and it is a verified contract named Timelock, with the 'Staked USN: Deployer' tag on its creator. Other-chain name-tag searches were not performed."
+      },
+      {
+        "code": "D2",
+        "text": "Official deployments doc found at docs.noon.capital/6.-resources/contracts-and-oracles. It lists token deployments, protocol contracts (Minter, Redeemer, Withdraw, Reward, vesting, timelocks), collateral wallets, ops wallets and BridgeRateLimiters per chain. Sophon and TAC are marked deprecated, with routes closed 1 Oct 2026."
+      },
+      {
+        "code": "D3",
+        "text": "The audit listing page was fetched (Quantstamp 2024-09; Halborn 2024-12 and 2025-03; Hashlock 2025-06, 2025-11, 2026-03, 2026-09; MoveBit 2026-06 SUI-only; Sherlock 2026-06). The individual report PDFs were not opened, so no audit-scope addresses were extracted."
+      },
+      {
+        "code": "D4",
+        "text": "protocol.github is empty and no GitHub repo link surfaced on the fetched docs pages. No deployment artifacts were walked."
+      },
+      {
+        "code": "D5",
+        "text": "Docs give addresses for all four pinned chains (Ethereum, zkSync Era, Sophon, TAC) plus Base, HyperEVM, Citrea, Berachain and BSC. Starknet, Solana and Sui entries are non-EVM and are not recorded in admin_addresses."
+      },
+      {
+        "code": "D6",
+        "text": "No factory or enumeration contract was identified in the docs tables, so no children were enumerated."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned from the docs labels. All timelocks are tagged 'timelock'. Safe-versus-EOA status was not read on-chain, so actor_class is 'unknown' except where the docs link a Safe app URL or the contract is a verified Timelock."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses traces to the fetched docs contracts page or the fetched Etherscan page. Addresses seen only in search snippets are in unknowns, not admin_addresses."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice: the docs contracts page and one Etherscan page were walked, and 49 addresses across 9 chains were catalogued. Several docs entries are internally inconsistent, listed in unknowns."
+  },
+  "evidence": [
+    {
+      "url": "https://docs.noon.capital/6.-resources/contracts-and-oracles.md",
+      "shows": "Official Contracts & Oracles page. Lists token deployments (USN, sUSN, NOON, sNOON on Ethereum; OFTs on zkSync Era; deprecated Sophon and TAC tokens), Ethereum Minter/Redeemer/Withdraw/Reward/vesting, Generic (2d), Upgrade and Selective timelocks, per-chain upgrade timelocks, collateral wallets, operations wallets and BridgeRateLimiters. States Sophon/TAC routes closed 1 Oct 2026.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://docs.noon.capital/5.-the-security-framework/smart-contract-security-and-audits.md",
+      "shows": "Audit history table (Quantstamp, Halborn, Hashlock, MoveBit, Sherlock) with report links. Docs state administration is by a 3-of-N Safe on every EVM chain, with 48h upgrade timelocks (24h on HyperEVM) and a 4h bridge-config timelock. These are docs claims, not on-chain verified.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://etherscan.io/address/0xE5e412C212B4FBbF550A94e7BD5e83dB0B315A7F",
+      "shows": "Verified contract named Timelock on Ethereum, created by 'Staked USN: Deployer' (0x173806021b18c4E60170e412DC88F991eB00D699). Constructor args: initialOwner = the deployer and initialDelay = 172800s. ABI has scheduleUpgrade/executeUpgrade/proxy-admin ownership-transfer functions and owner()/pendingOwner(). The page lists a Transfer Ownership call from the deployer to this contract at block 24696101. The new owner was not read.",
+      "chain": "Ethereum",
+      "address": "0xE5e412C212B4FBbF550A94e7BD5e83dB0B315A7F",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://app.noon.capital",
+      "shows": "Website fetch succeeded but returned only SPA meta tags, with no contract addresses. It confirms the USN/sUSN yield stablecoin framing and mentions Ethereum, zkSync, Base and Sophon.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "unknowns": [
+    "D1: searchHandler name-tag fetches were not attempted on etherscan.io or any other chain explorer. Only one Etherscan address page was fetched. zksync, Sophon, TAC, Base, HyperEVM, Citrea, Berachain and BSC explorer tag searches were not performed.",
+    "D1-offchain: defipunkd.com /api/contract/abi fetches for 0xdA67B4284609d2d48e5d10cfAc411572727dc1eD and 0xE5e412C212B4FBbF550A94e7BD5e83dB0B315A7F were rejected by the fetch allowlist (the URL was not in the pinned context). No live state (owner, roles, proxy admin, implementation) was read.",
+    "D2: the audit link given in context (docs.noon.capital/security/smart-contract-audits) returned 'Page Not Found'. The working page is /5.-the-security-framework/smart-contract-security-and-audits. The security page links a newer 'contract-addresses-and-oracles' page with dated guardrail parameters, but it was not fetchable under the allowlist, so it may contain addresses not captured here.",
+    "D2: docs address inconsistencies. 0xdA67B4284609d2d48e5d10cfAc411572727dc1eD (the Ethereum USN address) is listed as sUSN on Citrea, Bera and BSC. 0x51A30E647D33A044967FA3DBb04d6ED6F45455F6 is listed as TAC USN, BSC Selective Timelock and Bera BridgeRateLimiter. 0xf6f40baAFBCbB29855F4D9A29576B812E0B33fac is listed as Citrea Upgrade Timelock and BSC 24h Timelock. 0xea84aC70f00f47ad6FBE51233AAE25799B9f0A02 is listed as Bera Upgrade Timelock and BSC BridgeRateLimiter. 0x34a2798D47b238A7CbA9D87D49618DEE6C4D999F is listed for both Base and HyperEVM sUSN. These may be docs errors or same-address CREATE2 deployments. Downstream slices should verify per chain.",
+    "D2: BSC rows and the Ethereum Selective Timelock row (0x064eEd122668fe5031068B7f42B82396A576997A) have no explorer link in the docs. They were not independently fetched.",
+    "D2: the docs label 0x4fD04553468610e5a88a2cffA38E057C954312Da 'Noon Collateral 2' while listing it under HyperEVM/HyperCore as well. It is recorded once, on Ethereum. A third-party analytics page calls it 'Noon Collateral 3', which is an unresolved naming difference.",
+    "D3: none of the audit reports (Quantstamp, Halborn, Hashlock, MoveBit, Sherlock) were opened, so no in-scope address tables were extracted. The Quantstamp and Halborn 2024-12 links are Google Drive files.",
+    "D4: no GitHub repo recorded or found. Docs and website fetches surfaced no source repo, and sUSN Etherscan snippets mention a 'Github' link that was not fetched.",
+    "D5: chain Sophon and TAC: addresses are from the docs deprecated-chains section only (routes closed 1 Oct 2026). The explorer pages (explorer.sophon.xyz, explorer.tac.build) were not fetched.",
+    "D5: non-EVM deployments from the docs were not put in admin_addresses. Starknet USN 0x01e6545cab7ba4ac866768ba5e1bd540893762286ed3fea7f9c02bfa147e135b and sUSN 0x02411565ef1a14decfbe83d2e987cced918cd752508a3d9c55deb67148d14d17. Solana sUSN 6SSMUrBr9GEBsvQeHGKmC8eNXj4e6BAHBfBrycWi5AzL. Sui sUSN OFT object 0xab496ed0068cba592901b15cf0192ad366c2634fae3a75eb9632cfa5bdaf567e, package 0xa356ca2010fcdf44d6cecfcecf18b73c32188d361e39dff3a96ac8de0dec7b1b, and Contract Operations account 0x67cddd47a21038c0bf126096615a06d4dc33bb2de1ea991fff8461875321906d. Pragma oracle address on Starknet 0x2a85bd616f912537c50a49a4076db02c00b29b2cdc8a197ce92ed1837fa875b.",
+    "D6: no factory or pool-enumeration contract identified. Oracles are Stork/Pragma feeds identified by key, not deployed addresses (Stork keys 0x980b98c4... and 0xd29a4f8c...). No on-chain oracle contract address was surfaced.",
+    "D7: actor_class was not verified by reading bytecode or Safe state for any address. The pinned context has no Safe-owners reads. The Ethereum chain Safe (the 'Safe owns both timelocks' claim) is not explicitly identified in the fetched docs. A search snippet from a third-party site (pharos.watch, not fetched) names 0x1ea169EcCcf7714E7ba04900e1a3357cCA77327f as a 3-of-6 admin Safe holding DEFAULT_ADMIN_ROLE/MINTER_ROLE. That is unverified here and the control slice must confirm it.",
+    "D8: snippet-only sightings not placed in admin_addresses. USN implementation addresses appear truncated in Etherscan search snippets (0x961e78b2...4A311608e, 0x79FD7FE2...7dF3de229) and sUSN implementation 0xeF2eA425...78C6EAB15. Their full values were not obtained. A MinterHandlerV2 contract is mentioned by a third-party snippet, but no address was obtained.",
+    "D8: the 'Minter' address on the docs page may be the same as the MinterHandlerV2 described by a third party. This was not verified."
+  ],
+  "protocol_metadata": {
+    "github": [],
+    "docs_url": "https://docs.noon.capital",
+    "audits": [
+      {
+        "firm": "Quantstamp",
+        "url": "https://drive.google.com/file/d/1JVaUhXwhfB6eesWPNhSfHG3mJ7g_JpYL/view?usp=drive_link",
+        "date": "2024-09"
+      },
+      {
+        "firm": "Halborn",
+        "url": "https://drive.google.com/file/d/1vWysiNkjxRrhP9xJ4HywuDXsDWNj7X7r/view?usp=drive_link",
+        "date": "2024-12"
+      },
+      {
+        "firm": "Halborn",
+        "url": "https://www.halborn.com/audits/noon-capital-stablecoin/staking-vault-c3c4ef",
+        "date": "2025-03"
+      },
+      {
+        "firm": "Hashlock",
+        "url": "https://hashlock.com/audits/noon-capital",
+        "date": "2025-06"
+      },
+      {
+        "firm": "Hashlock",
+        "url": "https://hashlock.com/audits/noon-capital",
+        "date": "2025-11"
+      },
+      {
+        "firm": "Hashlock",
+        "url": "https://hashlock.com/audits/noon-capital",
+        "date": "2026-03"
+      },
+      {
+        "firm": "MoveBit (SUI only)",
+        "url": "https://www.movebit.xyz/reports/sUSN-Audit-Report.pdf",
+        "date": "2026-06"
+      },
+      {
+        "firm": "Sherlock",
+        "url": "https://github.com/sherlock-protocol/sherlock-reports/blob/main/audits/2026.07.21%20-%20Final%20-%20Noon%20Capital%20Collaborative%20Audit%20Report%201784634533.pdf",
+        "date": "2026-06"
+      },
+      {
+        "firm": "Hashlock",
+        "url": "https://hashlock.com/audits/noon-capital",
+        "date": "2026-09"
+      }
+    ],
+    "voting_token": {
+      "chain": "Ethereum",
+      "address": "0xD3F58365428F9325d13787a405f846374a58A0fB",
+      "symbol": "NOON"
+    },
+    "deployed_contracts_doc": "https://docs.noon.capital/6.-resources/contracts-and-oracles",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0xdA67B4284609d2d48e5d10cfAc411572727dc1eD",
+        "role": "token (USN)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xE24a3DC889621612422A64E6388927901608B91D",
+        "role": "token (sUSN)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xD3F58365428F9325d13787a405f846374a58A0fB",
+        "role": "token (NOON governance token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x5f9ee665830BE17b2073a9800Eb7bbbe51b471D7",
+        "role": "token (sNOON)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xB91b361ebE4022Bb62dF0651bDD09b21209ac058",
+        "role": "other (Minter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xAb0c423975B446e785E21B9b10F3B421c8ED9197",
+        "role": "other (Redeemer)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x0DaBc0D9B270c9B0C4C77AaCeAa712b56D0F9178",
+        "role": "other (Withdraw)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x56993afd8CdF9409ACf3b3AA96F0C10595a070D2",
+        "role": "other (sNOON vesting contract)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x22C9e2eD2f016Ae4A0131C251BF3FCe882a92eD5",
+        "role": "other (Reward)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x36857EF0B10A61A68d58C29eE256990fa9699722",
+        "role": "timelock (Generic Timelock 2d)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xE5e412C212B4FBbF550A94e7BD5e83dB0B315A7F",
+        "role": "timelock (Upgrade Timelock, verified Timelock contract, 172800s initial delay)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x064eEd122668fe5031068B7f42B82396A576997A",
+        "role": "timelock (Selective Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x365bd6fb4200e422a2b1f7b9Dfb1C00471E6D089",
+        "role": "treasury (Noon Collateral 1)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x4fD04553468610e5a88a2cffA38E057C954312Da",
+        "role": "treasury (Noon Collateral 2, also listed under HyperEVM/HyperCore)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x533a2019d0e0998D3bf558D0784CA49115B04686",
+        "role": "treasury (Operations Fund)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x646Db2928d04a947d485fD8267b236B817d89daA",
+        "role": "treasury (Insurance Fund)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x364a77729fc3eDdf7fC430C9F4913e055b0F68b9",
+        "role": "treasury (Community Fund)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xdE4963Ed018bE702cb9CBE6459cb261cEda74E9D",
+        "role": "treasury (Ecosystem Fund)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x1ea169EcCcf7714E7ba04900e1a3357cCA77327f",
+        "role": "multisig (Noon Contract Operations; tentative, Safe status unverified)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xe8c94FA4FEdFa21B1d0D0Dd78E41bCE9d99d959F",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x173806021b18c4E60170e412DC88F991eB00D699",
+        "role": "other (Staked USN: Deployer; Etherscan tag, creator and initial owner of Upgrade Timelock)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "zkSync Era",
+        "address": "0x0469d9d1dE0ee58fA1153ef00836B9BbCb84c0B6",
+        "role": "token (USN OFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "zkSync Era",
+        "address": "0xB6a09d426861c63722Aa0b333a9cE5d5a9B04c4f",
+        "role": "token (sUSN OFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "zkSync Era",
+        "address": "0x15d91EB2c3188BB85881D2E09b5025F3Fcc4a263",
+        "role": "multisig (Noon Contract Operations; tentative)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "zkSync Era",
+        "address": "0xE69d7C7147B7ED370f28fedEd06FbAB0BD14455E",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Sophon",
+        "address": "0xC1AA99c3881B26901aF70738A7C217dc32536d36",
+        "role": "token (USN OFT, deprecated)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Sophon",
+        "address": "0xb87dbe27db932bacaaa96478443b6519d52c5004",
+        "role": "token (sUSN OFT, deprecated)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "TAC",
+        "address": "0x51A30E647D33A044967FA3DBb04d6ED6F45455F6",
+        "role": "token (USN, deprecated; same address also listed as BSC Selective Timelock and Bera BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "TAC",
+        "address": "0x5Ced7F73B76A555CCB372cc0F0137bEc5665F81E",
+        "role": "token (sUSN, deprecated)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x34a2798D47b238A7CbA9D87D49618DEE6C4D999F",
+        "role": "token (sUSN)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xA9BB96bb79492Aa64199f078362ECd069D565e85",
+        "role": "timelock (Upgrade Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Base",
+        "address": "0xf56d33ef52642ce226A566610A979DC8d954592D",
+        "role": "multisig (Noon Contract Operations; tentative)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xEFff8C4260aF5DA5eB26194CB45407f497756db7",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "HyperEVM",
+        "address": "0x34a2798D47b238A7CbA9D87D49618DEE6C4D999F",
+        "role": "token (sUSN)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "HyperEVM",
+        "address": "0x3D6B578afDfdcd9e74EB0CdbDdCf2435502FC5b8",
+        "role": "multisig (Noon Contract Operations; docs link is a Safe app URL)",
+        "actor_class": "multisig"
+      },
+      {
+        "chain": "HyperEVM",
+        "address": "0x77044C9C050BcFD80d1Ab42AA070bD3f65B32Ef2",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Citrea",
+        "address": "0xdA67B4284609d2d48e5d10cfAc411572727dc1eD",
+        "role": "token (sUSN per docs; same address as Ethereum USN, flagged)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Citrea",
+        "address": "0xf6f40baAFBCbB29855F4D9A29576B812E0B33fac",
+        "role": "timelock (Upgrade Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Citrea",
+        "address": "0xB2aD758Ee2710527A28d906F9588938c2e5cFc80",
+        "role": "multisig (Noon Contract Operations; tentative)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Citrea",
+        "address": "0xC79A424a9FB6DD94cD54715b97F5D0703CEDE815",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Berachain",
+        "address": "0xdA67B4284609d2d48e5d10cfAc411572727dc1eD",
+        "role": "token (sUSN per docs; same address as Ethereum USN, flagged)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Berachain",
+        "address": "0xea84aC70f00f47ad6FBE51233AAE25799B9f0A02",
+        "role": "timelock (Upgrade Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Berachain",
+        "address": "0x94E9f383b085D32973634EA7c9bB2038eF9a3C58",
+        "role": "multisig (Noon Contract Operations; tentative)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Berachain",
+        "address": "0x51A30E647D33A044967FA3DBb04d6ED6F45455F6",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "BSC",
+        "address": "0xdA67B4284609d2d48e5d10cfAc411572727dc1eD",
+        "role": "token (sUSN per docs; same address as Ethereum USN, flagged)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "BSC",
+        "address": "0xf6f40baAFBCbB29855F4D9A29576B812E0B33fac",
+        "role": "timelock (24h Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "BSC",
+        "address": "0xF98AF70f2A5a9526248076Df6706Ac96BD1F8A41",
+        "role": "timelock (4h GenericTimelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "BSC",
+        "address": "0x51A30E647D33A044967FA3DBb04d6ED6F45455F6",
+        "role": "timelock (Selective Timelock)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "BSC",
+        "address": "0xea84aC70f00f47ad6FBE51233AAE25799B9f0A02",
+        "role": "other (BridgeRateLimiter)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "unknown",
+    "about": "Noon issues USN, a dollar stablecoin minted and redeemed 1:1 against USDC/USDT, and sUSN, a staked receipt token that accrues yield from the protocol's delta-neutral strategies. Users mint/redeem USN and stake it for sUSN. The tokens are bridged to other chains via LayerZero and Hyperlane routes, and NOON/sNOON are the governance and rewards tokens."
+  }
+}

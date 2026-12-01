@@ -1,0 +1,290 @@
+{
+  "schema_version": 4,
+  "slug": "frax",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grade": "unknown",
+  "headline": "27 Ethereum contracts catalogued from Frax docs and Etherscan; 5 governance/admin-type and 22 protocol contracts. Fraxlend, Fraxswap, BAMM, FPI and crosschain pages were not walked.",
+  "short_headline": "27 Ethereum contracts catalogued",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Step 0 probe: web_fetch of https://frax.com/ returned only page metadata, no addresses. The Etherscan page for the legacy FRAX token fetched fully and carries the public name tag 'Frax Finance: FRAX Token'. Its Contract Creator is tagged 'Frax Finance: Deployer 1'. The name-tag searchHandler query was not run, so tag coverage beyond this one page is incomplete."
+      },
+      {
+        "code": "D2",
+        "text": "Frax docs have per-product address pages rather than one index. Three were fetched: frxETH (11 contract addresses incl. 1 'Multisigs' entry), frxUSD (token, sfrxUSD, FXB tokens/oracles, factories, AMO, AMO multisig) and FRAX/FXS (1 token). The legacy FRAX page on docs.frax.finance was also fetched. The Fraxlend, Fraxswap, BAMM, FPI and Crosschain address pages are linked in the docs nav but were not fetched."
+      },
+      {
+        "code": "D3",
+        "text": "The only audit link is CertiK's Skynet page. It shows 1 audit delivered Nov 6, 2020 (39 findings) against the frax-solidity GitHub repo. The PDF behind 'View PDF' was not opened, so no in-scope address table was extracted. The Skynet page lists Ethereum token contracts ending ...964d0 and ...5b99e. These match addresses already recorded from docs."
+      },
+      {
+        "code": "D4",
+        "text": "The FraxFinance GitHub org page was fetched (67 repos, incl. frax-solidity, frax-tokens, docs, frax-oft-upgradeable, hop-v2). No repo tree, deployment JSON or broadcast artifact was walked, and no commit SHA was pinned."
+      },
+      {
+        "code": "D5",
+        "text": "protocol.chains is Ethereum only, so only Ethereum addresses were catalogued. The docs also list many other-chain deployments (Fraxtal, Arbitrum, Optimism, Base, etc.), which were out of the pinned scope and not recorded as admin_addresses."
+      },
+      {
+        "code": "D6",
+        "text": "Factory addresses found on Ethereum: FXB Factory and Auction Factory. No enumeration views were read. The fetch budget ran out and these addresses were not pre-pinned as surfacers, so no children were catalogued."
+      },
+      {
+        "code": "D7",
+        "text": "Roles use the controlled vocabulary. actor_class is 'unknown' everywhere except where the docs themselves label an address a multisig or timelock. No bytecode was read."
+      },
+      {
+        "code": "D8",
+        "text": "Every admin_addresses entry traces to a fetched URL in evidence[]. The timelock and creator addresses come from the FRAX token's Etherscan constructor-arguments section, so they are deploy-time values, not verified current state. Search-snippet-only sightings are in unknowns[], not admin_addresses."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is unknown by design: the Frax docs address pages (frxETH, frxUSD, FRAX/FXS, legacy FRAX), the FRAX token's Etherscan page, the CertiK Skynet page and the GitHub org page were walked, and 27 Ethereum addresses were catalogued."
+  },
+  "evidence": [
+    {
+      "url": "https://frax.com/",
+      "shows": "Step 0 probe of protocol.website. The fetch returned only page metadata ('The Financial Engine of the Internet'), with no addresses or body content.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://etherscan.io/address/0x853d955acef822db058eb8505911ed77f175b99e",
+      "shows": "Etherscan page for the legacy FRAX token (contract FRAXStablecoin), tagged 'Frax Finance: FRAX Token'. Creator is 'Frax Finance: Deployer 1' (0xa448833bece66fd8803ac0c390936c79b5fd6edf). Constructor args decode to creator_address 0x234D953a9404Bf9DbC3b526271d440cD2870bCd2 and timelock_address 0x8412ebf45bAC1B340BbE8F318b928C466c4E39CA. The ABI has owner_address, timelock_address, controller_address and addPool/removePool/setOwner/setTimelock (derived from the ABI shown). Current values were not read.",
+      "chain": "Ethereum",
+      "address": "0x853d955aCEf822Db058eb8505911ED77F175b99e"
+    },
+    {
+      "url": "https://docs.frax.com/protocol/assets/frxeth/addresses",
+      "shows": "Official frxETH address page. Lists frxETH 0x5e8422345238f34275888049021821e8e08caa1f and sfrxETH 0xac3E018457B222d93114458476f3E3416Abbe38F. Operations contracts: BeaconOracle 0xA2901F3EE8f4E9F5baC5379BC0CD1F8341280AB5, CurveLsdAmo 0xEcb9bBb97BD3C23e8f176075EDB3c68B9a1869Ae, CurveLsdAmoHelper 0x823F92b5fF0062EDc20F0545ec88f2f3c273cCbd, EtherRouter 0x5acAf61d339dd123e60ba450Ea38fbC49445007C, FraxEtherMinter V2 0x7Bc6bad540453360F744666D625fec0ee1320cA3, FraxEtherRedemptionQueueV2 0xfDC69e6BE352BD5644C438302DE4E311AAD5565b, LendingPool 0x24A1d1671a3Bd1C3cABb9B10724a4127d84e1Da0, VariableInterestRate 0x2fA48925696EbBF1F4Fc08228dA06021f1806544. Under 'Multisigs': Comptroller 0x8306300ffd616049FD7e4b0354a64Da835c1A81C.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://docs.frax.com/protocol/assets/frxusd/addresses",
+      "shows": "Official frxUSD address page. Ethereum entries: frxUSD 0xCAcd6fd266aF91b8AeD52aCCc382b4e165586E29, sfrxUSD 0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6, FXB 2024 token 0xF8FDe8A259A3698902C88bdB1E13Ff28Cd7f6F09 and oracle 0x08a0748cF885F46e20fA30A50a035808eab293D3, FXB 2026 token 0x76237BCfDbe8e06FB774663add96216961df4ff3 and oracle 0x2ec5D1C13fEF1C7029eE329a1D31B2180c9b3707, FXB Factory 0xa8478781D9605E17c3b4c9C79e7127c4597116E4, Auction Factory 0xc9268c7F59850B26567b0f5d3Dcc317cEDC43490, FXB AMO 0x452420df4AC1e3db5429b5FD629f3047482C543C. 'AMO Operator (msig)' and 'AMO Timelock (msig)' both show 0x831822660572bd54ebaa065C2acef662a6277D40 on Ethereum.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://docs.frax.com/protocol/frax/addresses",
+      "shows": "Official FRAX (prev. FXS) address page. Ethereum native token 0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0.",
+      "chain": "Ethereum",
+      "address": "0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0"
+    },
+    {
+      "url": "https://docs.frax.finance/frax-v1-original/frax",
+      "shows": "Legacy FRAX docs deployments table. Ethereum (native) is 0x853d955aCEf822Db058eb8505911ED77F175b99e and Ethereum (LayerZero) is 0x909DBdE1eBE906Af95660033e478D59EFe831fED. It also states that FRAX and FXS contracts have no pause or blacklist controls. Many other-chain deployments are listed and not catalogued here.",
+      "chain": "Ethereum",
+      "address": "0x909DBdE1eBE906Af95660033e478D59EFe831fED"
+    },
+    {
+      "url": "https://www.certik.org/projects/fraxfinance",
+      "shows": "CertiK Skynet page (canonical skynet.certik.com). 1 audit, last delivered Nov 6, 2020, linking the frax-solidity repo. Lists Ethereum contracts 0x343...964d0 and 0x853...5b99e, which match the FXS and FRAX token addresses recorded from docs. The PDF itself was not opened.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://github.com/FraxFinance",
+      "shows": "Frax Finance GitHub org: 67 repos incl. frax-solidity (pinned), frax-tokens ('Central repo of all Frax tokens'), docs, frax-oft-upgradeable, hop-v2, fraxtal-lz-hop. No deployment artifacts were walked."
+    }
+  ],
+  "unknowns": [
+    "D1: etherscan.io/searchHandler name-tag queries for 'Frax' were not run. Only the FRAX token page was fetched. The Etherscan label page https://etherscan.io/accounts/label/frax-finance (linked from that page) was not fetched, so other tagged Frax addresses are not enumerated.",
+    "D2: Not fetched (linked in docs nav): https://docs.frax.com/protocol/subprotocols/fraxlend/addresses, https://docs.frax.com/protocol/subprotocols/fraxswap/addresses, https://docs.frax.com/protocol/subprotocols/bamm/addresses, https://docs.frax.com/protocol/subprotocols/fxb/addresses, https://docs.frax.com/protocol/assets/fpi/addresses, https://docs.frax.com/protocol/crosschain/addresses. Fraxlend pair addresses, Fraxswap routers/factories, BAMM, FPI/FPIS, veFRAX and the governance/timelock contracts are therefore missing from this catalogue.",
+    "D2: No single canonical deployments index exists. protocol_metadata.deployed_contracts_doc points to the frxUSD address page as one representative entry.",
+    "D3: The CertiK PDF (Nov 2020) was not opened, so no audit-era in-scope addresses were extracted. docs.frax.com/protocol/security/audit was not fetched, so later audits (if any) are unrecorded.",
+    "D4: No GitHub repo tree was walked and no commit SHA pinned. Candidate deployment sources not opened: FraxFinance/frax-tokens, FraxFinance/frax-solidity, FraxFinance/docs (mdx source for the address pages).",
+    "D5: chain Ethereum covered via docs and Etherscan. Non-pinned chains (Fraxtal, Arbitrum, Optimism, Base, BSC, Polygon, Avalanche, etc.) appear in docs tables but were not catalogued as admin_addresses.",
+    "D6: Factory enumeration not performed for FXB Factory 0xa8478781D9605E17c3b4c9C79e7127c4597116E4 or Auction Factory 0xc9268c7F59850B26567b0f5d3Dcc317cEDC43490. No defipunkd /api/contract/read calls were made (no pinned surfacers; fetch budget exhausted). Fraxlend pair registry and Fraxswap factory children are likewise unenumerated.",
+    "D8: Snippet-only sightings, not fetched, so not in admin_addresses: Fraxswap V2 Ethereum 0x7D21C651Dd333306B35F2FeAC2a19FA1e1241545 and Fraxswap V1 factory 0xB076b06F669e682609fb4a8C6646D2619717Be4b / router 0x1C6cA5DEe97C8C368Ca559892CCce2454c8C35C7 (search result for docs.frax.finance/fraxswap/fraxswap-contract-addresses). Fraxtal L1StandardBridge 0x34C0bD5877A5Ee7099D0f5688D65F4bB9158BDE2 (search snippet of docs.frax.finance/cross-chain/fraxtal-bridge). Chainlink FRAX/ETH feed 0x14d0...5D3E (truncated).",
+    "D7: Role and actor_class for most entries are tentative (taken from docs labels). No bytecode or Safe reads were performed. The FRAX token timelock 0x8412ebf45bAC1B340BbE8F318b928C466c4E39CA and creator 0x234D953a9404Bf9DbC3b526271d440cD2870bCd2 are constructor-time values. Current owner_address, timelock_address and controller_address were not read.",
+    "D1: protocol_metadata.governance_forum, bug_bounty_url, security_contact and voting_token were not verified. docs.frax.com/protocol/security/bugbounty and docs.frax.com/protocol/frax/vefrax are linked from the docs nav but were not fetched.",
+    "D2: upgradeability left 'unknown'. Only the legacy FRAX token ABI (no proxy functions) was inspected, and the other contracts were not."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/FraxFinance/frax-solidity",
+      "https://github.com/FraxFinance/frax-tokens",
+      "https://github.com/FraxFinance/docs"
+    ],
+    "docs_url": "https://docs.frax.com/",
+    "audits": [
+      {
+        "firm": "CertiK",
+        "url": "https://www.certik.org/projects/fraxfinance",
+        "date": "2020-11"
+      }
+    ],
+    "deployed_contracts_doc": "https://docs.frax.com/protocol/assets/frxusd/addresses",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0x853d955aCEf822Db058eb8505911ED77F175b99e",
+        "role": "token (legacy FRAX stablecoin, FRAXStablecoin)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x909DBdE1eBE906Af95660033e478D59EFe831fED",
+        "role": "token (FRAX, LayerZero OFT per docs)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x3432B6A60D23Ca0dFCa7761B7ab56459D9C964D0",
+        "role": "token (FRAX, prev. FXS)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x5e8422345238f34275888049021821e8e08caa1f",
+        "role": "token (frxETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xac3E018457B222d93114458476f3E3416Abbe38F",
+        "role": "vault (sfrxETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xA2901F3EE8f4E9F5baC5379BC0CD1F8341280AB5",
+        "role": "oracle (BeaconOracle)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xEcb9bBb97BD3C23e8f176075EDB3c68B9a1869Ae",
+        "role": "other (CurveLsdAmo)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x823F92b5fF0062EDc20F0545ec88f2f3c273cCbd",
+        "role": "other (CurveLsdAmoHelper)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x5acAf61d339dd123e60ba450Ea38fbC49445007C",
+        "role": "router (EtherRouter)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x7Bc6bad540453360F744666D625fec0ee1320cA3",
+        "role": "other (FraxEtherMinter V2)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xfDC69e6BE352BD5644C438302DE4E311AAD5565b",
+        "role": "other (FraxEtherRedemptionQueueV2)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x24A1d1671a3Bd1C3cABb9B10724a4127d84e1Da0",
+        "role": "pool (frxETH LendingPool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2fA48925696EbBF1F4Fc08228dA06021f1806544",
+        "role": "other (VariableInterestRate)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8306300ffd616049FD7e4b0354a64Da835c1A81C",
+        "role": "multisig (Comptroller, listed under 'Multisigs' in frxETH docs)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xCAcd6fd266aF91b8AeD52aCCc382b4e165586E29",
+        "role": "token (frxUSD)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xcf62F905562626CfcDD2261162a51fd02Fc9c5b6",
+        "role": "vault (sfrxUSD)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xF8FDe8A259A3698902C88bdB1E13Ff28Cd7f6F09",
+        "role": "token (FXB 2024)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x08a0748cF885F46e20fA30A50a035808eab293D3",
+        "role": "oracle (FXB 2024)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x76237BCfDbe8e06FB774663add96216961df4ff3",
+        "role": "token (FXB 2026)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2ec5D1C13fEF1C7029eE329a1D31B2180c9b3707",
+        "role": "oracle (FXB 2026)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xa8478781D9605E17c3b4c9C79e7127c4597116E4",
+        "role": "factory (FXB Factory)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xc9268c7F59850B26567b0f5d3Dcc317cEDC43490",
+        "role": "factory (Auction Factory)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x452420df4AC1e3db5429b5FD629f3047482C543C",
+        "role": "other (FXB AMO)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x831822660572bd54ebaa065C2acef662a6277D40",
+        "role": "multisig (AMO Operator and AMO Timelock per frxUSD docs, same address)",
+        "actor_class": "multisig"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8412ebf45bAC1B340BbE8F318b928C466c4E39CA",
+        "role": "timelock (timelock_address constructor arg of FRAX token; current value unread)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x234D953a9404Bf9DbC3b526271d440cD2870bCd2",
+        "role": "owner (creator_address constructor arg of FRAX token; current owner unread)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xa448833bece66fd8803ac0c390936c79b5fd6edf",
+        "role": "other (Etherscan-tagged 'Frax Finance: Deployer 1', FRAX token creator)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "unknown",
+    "about": "Frax is a protocol family built around on-chain stablecoins and liquid-staked Ether: the legacy FRAX stablecoin, frxUSD and its staked version sfrxUSD, and frxETH/sfrxETH. According to its docs, subprotocols include Fraxlend, Fraxswap, BAMM, FXB bonds and FPI. Users mint, stake, lend, swap or redeem these assets, and the original FRAX is described on Etherscan as a fractional-algorithmic stablecoin."
+  }
+}

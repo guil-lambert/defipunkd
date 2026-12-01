@@ -1,0 +1,228 @@
+{
+  "schema_version": 4,
+  "slug": "nodedao",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "mixed",
+  "grade": "unknown",
+  "headline": "16 Ethereum contracts catalogued from GitHub README, Go SDK constants, Etherscan and Obelisk docs; none read on-chain, so roles are tentative.",
+  "short_headline": "16 contracts on Ethereum (unread)",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Direct explorer name-tag search was not run. Two Etherscan pages surfaced through search grounding: the nETH token contract and an address tagged nodedao.eth. The NDAO token page also surfaced and was recorded."
+      },
+      {
+        "code": "D2",
+        "text": "No dedicated deployed-contracts docs page was fetched. nodedao.com has a 'Smart Contract Addresses' section, but the site's direct fetch was denied and the search excerpt had no addresses. The NodeDAO-Protocol GitHub README (via search grounding) has an Ethereum address list, and docs-obelisk.nodedao.com/developer-resources/smart-contracts lists Obelisk (BTC staking) contracts."
+      },
+      {
+        "code": "D3",
+        "text": "The Beosin audit PDF (Feb 2023) was fetched. It contains no deployed addresses; it names the audited repo and commit hashes and says the contracts run behind proxies. The MetaTrust PDF could not be fetched (domain permission denied)."
+      },
+      {
+        "code": "D4",
+        "text": "Direct GitHub fetch was not possible (tool budget). The README of github.com/NodeDAO/NodeDAO-Protocol was read via search grounding and lists Ethereum addresses. The pkg.go.dev pages for the NodeDAO oracle-go and operator-sdk Go libraries list mainnet constants. No commit SHA was pinned and no Foundry or hardhat deployment artifacts were examined."
+      },
+      {
+        "code": "D5",
+        "text": "Only one chain (Ethereum) is in scope. Goerli and Holesky testnet addresses also appeared in sources and were deliberately not catalogued."
+      },
+      {
+        "code": "D6",
+        "text": "No factory contract was identified. Operators are registered in a NodeOperatorRegistry and no enumeration was read; the registry address was not found in sources."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned tentatively from source labels such as 'Proxy', 'TimelockController' and 'NETH'. actor_class is 'unknown' because no bytecode was read, except where the label itself says Timelock."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses traces to a search-grounded page excerpt listed in evidence[]. Nothing was fetched through the defipunkd read API, so no address has been confirmed on-chain by a view call."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is always unknown: walked the Beosin audit, GitHub README, Go SDK constants, Etherscan and Obelisk docs, and catalogued 16 Ethereum addresses (unverified on-chain)."
+  },
+  "evidence": [
+    {
+      "url": "https://www.nodedao.com/paf/BEOSIN.pdf",
+      "shows": "Beosin audit V1.1 (16 Feb 2023) of NodeDAO Protocol. It covers the Oracle, Registry, Vault, TimelockController and staking modules, names the audited repo and commit hashes, says contracts are deployed behind proxies, and contains no deployed addresses. Finding LiquidStaking-1 records the team's response that owners would transfer ownership to the timelock, with the DAO controlling the timelock."
+    },
+    {
+      "url": "https://github.com/NodeDAO/NodeDAO-Protocol",
+      "shows": "README (via search grounding) lists Ethereum addresses: TimelockController 0x16F692525f3b8c8a96F8c945D365Da958Fb5735B, LiquidStaking Proxy 0x8103151E2377e78C04a3d2564e20542680ed3096, VNFT Proxy 0x58553F5c5a6AEE89EaBFd42c231A18aB0872700d, NETH 0xC6572019548dfeBA782bA5a2093C836626C7789A, ConsensusVault Proxy 0x4b8Dc35b44296D8D6DCc7aFEBBbe283c997E80Ae, LargeStaking Proxy 0xBBd19e8F766Dcc94D50e47502b79C81cdaD484B8, VaultManager Proxy 0x878bd0593Dfc1Ff302e3a20E98fC4F97CF516C15, WithdrawOracle Proxy 0x2B74f97aDC698b571C2F046673Fd5Cd028673c41. The search excerpt was a fragment, and the WithdrawOracle line also appears next to Goerli entries, so its mainnet attribution rests on the Ethereum section of the second excerpt. Derived: the repo is the canonical source repo."
+    },
+    {
+      "url": "https://pkg.go.dev/github.com/NodeDAO/operator-sdk/contracts",
+      "shows": "Go constants for mainnet LiquidStaking 0x8103151E2377e78C04a3d2564e20542680ed3096, VNFT 0x58553F5c5a6AEE89EaBFd42c231A18aB0872700d and WithdrawalRequest 0xE81fC969D14Cad8537ebAFa2a1c478F29d7840FC."
+    },
+    {
+      "url": "https://pkg.go.dev/github.com/NodeDAO/oracle-go/contracts",
+      "shows": "Go constant HASH_CONSENSUS_ADDRESS_MAINNET = 0xe837C18e2f9863dA77fE575B67A0f406AD2CCac3 (hash consensus contract for the oracle). Also confirms LIQ_ADDRESS_MAINNET 0x8103151E2377e78C04a3d2564e20542680ed3096."
+    },
+    {
+      "url": "https://etherscan.io/address/0xc6572019548dfeba782ba5a2093c836626c7789a",
+      "shows": "Etherscan contract page for the nETH ERC-20 token (Node ETH, source src/tokens/NETH.sol, compiler v0.8.8). Its ABI includes OwnershipTransferred and LiquidStakingContractSet events, so it is Ownable with a settable liquid-staking contract.",
+      "chain": "Ethereum",
+      "address": "0xC6572019548dfeBA782bA5a2093C836626C7789A"
+    },
+    {
+      "url": "https://etherscan.io/address/0x3e29bf7b650b8910f3b4ddda5b146e8716c683a6",
+      "shows": "Etherscan address page tagged ENS name nodedao.eth. It holds rnETH and CAT tokens and has sent a transaction to the EigenLayer Delegation Manager. Role unknown; probably an EOA or team wallet.",
+      "chain": "Ethereum",
+      "address": "0x3e29bf7b650b8910f3b4ddda5b146e8716c683a6"
+    },
+    {
+      "url": "https://etherscan.io/token/0x8129474dd964d61e147460e423ba14d4f22f2be3?a=0xcefd289a028d1b0a2e3cd618edf5a5256a6328ce",
+      "shows": "Etherscan token page 'NodeDAO (NDAO)', contract 0x8129474dD964d61E147460E423Ba14D4F22F2bE3, 9 decimals. Whether it is governance or protocol-related was not confirmed.",
+      "chain": "Ethereum",
+      "address": "0x8129474dD964d61E147460E423Ba14D4F22F2bE3"
+    },
+    {
+      "url": "https://docs-obelisk.nodedao.com/developer-resources/smart-contracts",
+      "shows": "Obelisk (NodeDAO BTC-staking product, on a nodedao.com subdomain) lists mainnet contracts: core network 0xe423B99aF103C4423CE9EdF37D4790e9ab1cD999, oBTC secure mint 0x174799aF838f3883e88161f04011E2a316BfC410, a timelock 0x000734cf9e469bad78c8ec1b0deed83d0a03c1f8, and another address 0xB1e12802831Da99D2d47b6a55049D69bf7De0e3C. The excerpt left the last entry's role unclear.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://doc.nodedao.com/",
+      "shows": "Official docs home: staking ETH mints nETH (staking pool) or rnETH (restaking pool, with EigenLayer points); the exchange rate to ETH rises as rewards accrue. Anyone can apply to join the node operator network."
+    },
+    {
+      "url": "https://nodedao.com/",
+      "shows": "Search-grounded content of the NodeDAO homepage. It has a 'Smart Contract Addresses' section with nETH and rnETH token entries (no addresses in the excerpt), and describes nETH/rnETH staking and a permissionless operator network."
+    }
+  ],
+  "unknowns": [
+    "D1: Direct etherscan.io searchHandler fetch was not attempted (tool budget). Only search-grounded Etherscan pages were seen, so other name-tagged addresses may be missing.",
+    "D2: No dedicated deployed-contracts docs URL was fetched. The 'Smart Contract Addresses' section on nodedao.com (including the rnETH token address) was not rendered in the excerpt. The rnETH token address is not catalogued.",
+    "D3: MetaTrust.pdf could not be fetched (nodedao.com domain permission denied; the www host was blocked, and no body was returned via search). In-scope addresses from it are unknown. The Beosin PDF contains no address table.",
+    "D4: github.com/NodeDAO/NodeDAO-Protocol was not fetched directly (tool budget), so no commit SHA is pinned. No deployments/*.json or broadcast artifacts were examined. A second repo, King-Hash-Org/NodeDAO-Protocol, is named in the Beosin audit and was not examined.",
+    "D4: NodeOperatorRegistry, BeaconOracle, the operator-slash contract, the LargeStakeOracle, the EL reward vaults and the Timelock proposer/executor addresses were not found in any fetched source. The registry and oracle may be at addresses not captured here.",
+    "D5: chain Ethereum: addresses surfaced, but the other sources tried (website and PDF) were blocked.",
+    "D6: No factory was identified. Per-operator vaults and EL reward pools may be created by contracts not found. Enumeration views were not read.",
+    "D7: actor_class is 'unknown' for most entries because no bytecode or view calls were read via the defipunkd read API (no surfacer pinned and tool budget exhausted).",
+    "D8: Addresses come from search-grounded excerpts of GitHub, pkg.go.dev, Etherscan and Obelisk docs, not direct fetches. Mainnet vs Goerli attribution of the WithdrawOracle proxy 0x2B74f97a… rests on the README 'Ethereum' section label. Re-verify via /api/contract/read on the next run.",
+    "D8-offchain: Direct fetches of https://www.nodedao.com and https://www.nodedao.com/paf/MetaTrust.pdf failed with a permission error, and the GitHub repo fetch hit the tool-call limit.",
+    "D1: The Obelisk addresses are catalogued under NodeDAO because the docs are on a nodedao.com subdomain. Their relation to the core liquid-staking contracts, and whether Obelisk is in scope for this protocol slug, is unconfirmed."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/NodeDAO/NodeDAO-Protocol"
+    ],
+    "docs_url": "https://doc.nodedao.com/",
+    "audits": [
+      {
+        "firm": "Beosin",
+        "url": "https://www.nodedao.com/paf/BEOSIN.pdf",
+        "date": "2023-02-16"
+      }
+    ],
+    "deployed_contracts_doc": "https://github.com/NodeDAO/NodeDAO-Protocol",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0x16F692525f3b8c8a96F8c945D365Da958Fb5735B",
+        "role": "timelock (TimelockController)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8103151E2377e78C04a3d2564e20542680ed3096",
+        "role": "vault (LiquidStaking proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x58553F5c5a6AEE89EaBFd42c231A18aB0872700d",
+        "role": "token (VNFT validator NFT proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xC6572019548dfeBA782bA5a2093C836626C7789A",
+        "role": "token (nETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x4b8Dc35b44296D8D6DCc7aFEBBbe283c997E80Ae",
+        "role": "vault (ConsensusVault proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xBBd19e8F766Dcc94D50e47502b79C81cdaD484B8",
+        "role": "vault (LargeStaking proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x878bd0593Dfc1Ff302e3a20E98fC4F97CF516C15",
+        "role": "other (VaultManager proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2B74f97aDC698b571C2F046673Fd5Cd028673c41",
+        "role": "oracle (WithdrawOracle proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xe837C18e2f9863dA77fE575B67A0f406AD2CCac3",
+        "role": "oracle (MultiHashConsensus, from oracle-go constants)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xE81fC969D14Cad8537ebAFa2a1c478F29d7840FC",
+        "role": "other (WithdrawalRequest)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x3e29bf7b650b8910f3b4ddda5b146e8716c683a6",
+        "role": "other (ENS nodedao.eth, holds rnETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8129474dD964d61E147460E423Ba14D4F22F2bE3",
+        "role": "token (NDAO, relation to protocol unconfirmed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xe423B99aF103C4423CE9EdF37D4790e9ab1cD999",
+        "role": "other (Obelisk core network contract)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x174799aF838f3883e88161f04011E2a316BfC410",
+        "role": "other (Obelisk oBTC secure mint)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x000734cf9e469bad78c8ec1b0deed83d0a03c1f8",
+        "role": "timelock (Obelisk, per docs label)",
+        "actor_class": "timelock"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xB1e12802831Da99D2d47b6a55049D69bf7De0e3C",
+        "role": "other (Obelisk docs 'Ethereum Network' entry, role unclear)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "upgradeable",
+    "about": "NodeDAO is an Ethereum liquid-staking protocol. Users deposit ETH into a staking pool and receive nETH, or into a restaking pool and receive rnETH, which appreciate against ETH as rewards accrue. It uses a node operator registry, oracle-reported beacon-chain data, validator NFTs (vNFT) and a large-staking mode. Its docs describe a permissionless, DAO-governed operator network."
+  }
+}

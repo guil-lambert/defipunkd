@@ -1,0 +1,627 @@
+{
+  "schema_version": 4,
+  "slug": "makina",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "off-chain-only",
+  "grade": "unknown",
+  "headline": "73 contracts catalogued from docs (31 on Ethereum, 42 on Base) across 5 Ethereum-hub and 7 Base-hub strategies; core/periphery registries, factory and admin/multisig addresses not recovered.",
+  "short_headline": "73 contracts (31 Ethereum, 42 Base)",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "No direct block-explorer name-tag search was fetched. A defipunkd address-page fetch was rejected by the allowlist, and the web_fetch budget ran out. Search-grounded results showed Etherscan tags such as 'Makina: Deployer', 'Makina: DUSD Token' and 'Makina: DUSD Pre Deposit Vault'. These were snippet-only, so they are in unknowns[] under D8 and not in admin_addresses."
+      },
+      {
+        "code": "D2",
+        "text": "The strategies deployments page (docs.makina.finance/strategies/deployments) lists addresses per strategy: Machine, Machine Token, Hub Caliber, Depositor, Redeemer, Fee Manager and, for DCM, bridge adapters. The Core and Periphery deployments pages fetched with their address tables empty (client-rendered), so the shared AccessManager, registries, factories and beacons were not recovered."
+      },
+      {
+        "code": "D3",
+        "text": "The audits page lists ChainSecurity (Sep 2025, Jan 2026, May 2026, Aug 2026), Ottersec, Cantina, Enigma Dark and SigmaPrime reports. No audit PDF was opened, because the fetch budget was exhausted, so no scope addresses were extracted."
+      },
+      {
+        "code": "D4",
+        "text": "The MakinaHQ GitHub org page was fetched; it shows the makina-core, makina-periphery, makina-integrations and makina-x repos. No repo tree or deployment artifacts were walked."
+      },
+      {
+        "code": "D5",
+        "text": "protocol.chains is Ethereum only, but the docs show a Base hub instance, so Base addresses are recorded with chain=Base. Spoke chains (Arbitrum, Optimism, Ink, Monad, Avalanche, X Layer) were not enumerated."
+      },
+      {
+        "code": "D6",
+        "text": "No factory enumeration was performed. A HubCoreFactory address was seen only in a search snippet; it is in unknowns[] under D8 and was not read."
+      },
+      {
+        "code": "D7",
+        "text": "Roles use the controlled vocabulary: Machine=vault, Machine Token=token, others=other with a suffix. actor_class is 'unknown' everywhere because no bytecode was read."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses[] comes from the fetched docs page https://docs.makina.finance/strategies/deployments. Addresses seen only in search snippets are excluded and listed in unknowns[]."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Walked the Makina website, audits page, strategies/core/periphery deployments docs and the GitHub org page. Catalogued 73 strategy-level contracts (Ethereum and Base). The protocol-wide registries, factory, AccessManager and admin multisigs were not recovered, so downstream slices still need to find them."
+  },
+  "evidence": [
+    {
+      "url": "https://app.makina.finance/",
+      "shows": "Website probe succeeded. It describes Makina as vault infrastructure for operator-run onchain strategies ('Machines') with onchain-enforced mandates, and links the docs, operator portal, GitHub org and audits. It lists 13 strategies, including Ethereum-hub strategies with spokes on other chains and Base-hub tokenized-stock strategies.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://docs.makina.finance/concepts/security/audits",
+      "shows": "Audits page (resolves to the security page). It lists ChainSecurity Aug 2026, May 2026, Jan 2026 and Sep 2025 (core and periphery), Ottersec Nov 2025, a Cantina CTF Oct 2025, Enigma Dark Jul and Sep 2025, and SigmaPrime Aug 2025. It also shows a Cantina bug bounty and SEAL Safe Harbor; the security contact email is obfuscated in the fetched text.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://docs.makina.finance/strategies/deployments",
+      "shows": "Canonical per-strategy deployments page. Ethereum hub tables: intMkroywstETH, intMksroywstETH, DQAeETH, DMW, DCM (with Across, LayerZero and CCTP bridge adapters). Base hub tables: ySPCXc, yAAPLc, yAMZNc, yGOOGLc, yMETAc, yMSFTc, yNVDAc, yTSLAc. Source of every address in admin_addresses.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://docs.makina.finance/contracts/core/deployments",
+      "shows": "Core deployments page structure: shared per-chain infrastructure (AccessManager, OracleRegistry, TokenRegistry, bridge configs), an Ethereum hub instance (spokes Base, Arbitrum, Optimism, Ink, Monad) and a Base hub instance (spoke Ethereum). The address tables were not present in the fetched body.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://docs.makina.finance/contracts/periphery/deployments",
+      "shows": "Periphery deployments page structure: hub registry, factory and beacons per hub chain, a FlashloanAggregator per chain, and shared Weiroll helpers. The address tables were not present in the fetched body.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    },
+    {
+      "url": "https://github.com/MakinaHQ/",
+      "shows": "MakinaHQ GitHub org, verified for makina.finance. Repos include makina-core, makina-periphery, makina-integrations, makina-x and docs.",
+      "fetched_at": "2026-12-01T00:00:00Z"
+    }
+  ],
+  "unknowns": [
+    "D1-offchain: defipunkd surfacer URL https://defipunkd.com/address/1/0x165afd0b156355D9D51e9E6Ab317a96787Fb6271 was rejected by the allowlist ('Only URLs that have appeared in user messages or prior search/fetch results can be fetched'), so no on-chain read was possible this run.",
+    "D1: No direct etherscan.io searchHandler fetch was made. Two web_search queries returned only snippet-level Etherscan hits.",
+    "D2: The Core and Periphery deployments pages rendered with empty address tables. Shared infrastructure (AccessManager, OracleRegistry, TokenRegistry, bridge configs), per-hub CoreRegistry, HubCoreFactory, beacons, swap module and periphery registry/factory/FlashloanAggregator addresses are unknown.",
+    "D2: Strategy tables are collapsed or missing in the fetched docs for DBIT, DETH, DUSD, propSHFmk, usdSHFmk, turboSHFmk, intMkSrRoyUSDC, DMG, and the Base 'Base Feeder DCMbFeeder'. Their Machine, Caliber, Depositor and Redeemer addresses are not recorded.",
+    "D3: Audit PDFs and reports (ChainSecurity, Ottersec, SigmaPrime, Enigma Dark, Cantina) were not opened. No in-scope address tables were extracted.",
+    "D4: Repo trees (makina-core, makina-periphery, makina-integrations) were not walked. No deployment artifacts, broadcast files or commit SHAs were pinned.",
+    "D5: Chains other than Ethereum and Base were not enumerated (Arbitrum, Optimism, Ink, Monad, Avalanche, X Layer). Strategy-level Caliber addresses on spokes are unknown.",
+    "D6: No MachineCreated or factory enumeration was performed. A HubCoreFactory is the factory for Machines per the makina-core README snippet, but its address was not read from a fetched page.",
+    "D8: Snippet-only sightings, not recorded as admin_addresses. Ethereum HubCoreFactory 0x8d28A69328561eF9F171c58996fEcB9F494e070c came from a DefiLlama PR snippet. DUSD share token 0x1e33E98aF620F1D563fcD3cfd3C75acE841204ef and DUSD Caliber 0xD1A1C248B253f1fc60eACd90777B9A63F8c8c1BC came from search snippets of makina.finance/strategy/dusd. DUSD Pre Deposit Vault 0x5dF4CB0AaaE0FCc9dE3F41E72348609e30A49C44 came from an Etherscan snippet. DUSD Machine 0x6b006870c83b1cd49e766ac9209f8d68763df721 and operator/mechanic 0x425BbC2cfF0c7E7960baA9BaC2f0Cb67B41d3beF came from a pharos.watch snippet. All need a fetched source.",
+    "D8: Admin/control addresses (AccessManager, risk manager, security council, mechanic and operator accounts, Safe multisigs, timelocks, proxy admins) were not discovered. The control slice must find them via registries and Machine view methods.",
+    "D3: The security contact email is Cloudflare-obfuscated in the fetched page, so protocol_metadata.security_contact is null. The governance forum and voting token were not found in fetched sources (no evidence of token governance seen).",
+    "D2: upgradeability was not verified. The periphery docs mention beacons, but no proxy or ABI was read, so it is left as unknown."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/MakinaHQ"
+    ],
+    "docs_url": "https://docs.makina.finance",
+    "audits": [
+      {
+        "firm": "ChainSecurity (Makina-Core)",
+        "url": "https://www.chainsecurity.com/security-audit/makina-core",
+        "date": "2026-08"
+      },
+      {
+        "firm": "ChainSecurity (Makina-Periphery)",
+        "url": "https://www.chainsecurity.com/security-audit/makina-periphery",
+        "date": "2026-08"
+      },
+      {
+        "firm": "Ottersec",
+        "url": "https://ottersec.notion.site/Sampled-Public-Audit-Reports-a296e98838aa4fdb8f3b192663400772?p=2a284d4e41468027b796e222fbbb8939&pm=s",
+        "date": "2025-11"
+      },
+      {
+        "firm": "Cantina (CTF)",
+        "url": "https://cantina.xyz/code/2adf7150-27ba-4cba-86a2-bd8ea175e7da/overview",
+        "date": "2025-10"
+      },
+      {
+        "firm": "Enigma Dark (Makina-Core invariant testing)",
+        "url": "https://github.com/Enigma-Dark/security-review-reports/blob/main/2025-07_Invariant_Testing_Engagement_Makina_Finance_Makina_Core.pdf",
+        "date": "2025-07"
+      },
+      {
+        "firm": "Enigma Dark (Periphery, Machine Share Oracle)",
+        "url": "https://docs.makina.finance/audits/2025-09_Security_Review_Makina_Finance_Makina_Periphery_Machine_Share_Oracle.pdf",
+        "date": "2025-09"
+      },
+      {
+        "firm": "SigmaPrime",
+        "url": "https://github.com/sigp/public-audits/blob/master/reports/makina/review.pdf",
+        "date": "2025-08"
+      }
+    ],
+    "bug_bounty_url": "https://cantina.xyz/bounties/4e88f4df-c483-47d3-8d78-b9d7cc67be73",
+    "deployed_contracts_doc": "https://docs.makina.finance/strategies/deployments",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0x0FDF9F1920e160ea8Ae267BdE13e725DeF81E5Ee",
+        "role": "vault (Machine, intMkroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xa102533523b23a448969808Dd2D32f0AAea4257a",
+        "role": "token (Machine share token intMkroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x3d8E2497497a3e29Ad5391c08dB2a1b3C32598c0",
+        "role": "other (Hub Caliber, intMkroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x185313DBb1f3AA2b3fCc603f0EE4cbA753Ef1DD7",
+        "role": "other (Depositor & Redeemer, intMkroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x99A95AC349e44e4747b7e97B699679e4D7E0965D",
+        "role": "other (Fee Manager, intMkroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x6BE5ea969E18BF4c9DE0A00EC4F226055f46aA7D",
+        "role": "vault (Machine, intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x7E625188CE3168C515b454B806215474e6A2d73a",
+        "role": "token (Machine share token intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x41Ce72E04D349Eb957bdc373baA9c69207032c56",
+        "role": "token (accounting token roywstETH for intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x50378ED21f1eCccE89d474c7560C0d62D93ee13c",
+        "role": "other (Hub Caliber, intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x43c30666baB795Bf567A142e9dD67c59083B86D2",
+        "role": "other (Depositor & Redeemer, intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xFEaBef3D61b8Db98E5Fa2C46D73B0F5a98909f2d",
+        "role": "other (Fee Manager, intMksroywstETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x165afd0b156355D9D51e9E6Ab317a96787Fb6271",
+        "role": "vault (Machine, DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2b24dFcE3a6AEF36E147C692Fa32d484ec538FC1",
+        "role": "token (Machine share token DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xD1A557Fe9d49D047A2318c05a13523e4B9E56e09",
+        "role": "other (Hub Caliber, DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x51ffd9806E72822d786AE63455c0f4FdDe49A7B0",
+        "role": "other (Depositor, DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2237919da69562e47fd2917e933330c87634E61E",
+        "role": "other (Redeemer, DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xF72Ea512890a006bb67179083a3CEb9401a48Ae8",
+        "role": "other (Fee Manager, DQAeETH)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2FEEf245d510A31B242705ff627447Aa9db661E3",
+        "role": "vault (Machine, DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x0DD85BBe17e96f2E96eBa90A8c6Fef89dd9501A1",
+        "role": "token (Machine share token DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xa58CF14f5980c5f8726E10C5596EC1d91AD44efa",
+        "role": "other (Hub Caliber, DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xce205b5430Cd4bB207C28A2f161e97142153F127",
+        "role": "other (Depositor, DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xCC0F0983A96Afe7e6Ae5195D5BF59a108adC9553",
+        "role": "other (Redeemer, DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x68540768f56B813291921C1AE5DF57f9bF92a7e3",
+        "role": "other (Fee Manager, DMW)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xd2f644d0418126fFCc8F16840ed5D52aa62fd4EB",
+        "role": "vault (Machine, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xBEf11279fA6dB9fA284cbE7f0fA9799E06B2dcd7",
+        "role": "token (Machine share token DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xdc385C31C322351DAc9Ff4D7dED24E29B5D94768",
+        "role": "other (Hub Caliber, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x06738e4E6C948529B0dD9958475502d7814ff234",
+        "role": "other (Depositor, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xCE110A8C41be513B8b2e787f3d6CF5685a863b3E",
+        "role": "other (Redeemer, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x02dC0f38A6E26D06ce954Dc1ceB2828dB4f6ba3a",
+        "role": "other (Fee Manager, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xa6E2e6c43c993680415bb6de4D45B1150A078dAe",
+        "role": "other (Across Bridge Adapter, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x18a4c81340a001A7Ca0Daa2B7A5D9Bc81460b46a",
+        "role": "other (LayerZero Bridge Adapter, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xf2cA0A5666818625D82d5eBd09d057e784753963",
+        "role": "other (CCTP Bridge Adapter, DCM)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x47b574313Bf529098e1e55F397bC9D160ba3089c",
+        "role": "vault (Machine, ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x413f2dcE726b3dc55F309DF92E9B2b34960FFEb8",
+        "role": "token (Machine share token ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x57A25af7F054Cd8C4f7899f4cbbE4A0D455A57A2",
+        "role": "other (Hub Caliber, ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x7f290f701F985A49291897B4cce3D757cBc54C80",
+        "role": "other (Depositor, ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x493837337Db477d2850888b6cdFcdE1133Ad3725",
+        "role": "other (Redeemer, ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xbd07c374bD1779d0c792FB21fF3d76096AC9b08f",
+        "role": "other (Fee Manager, ySPCXc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x2ad7de46614FefEE6702b626dACa480538132510",
+        "role": "vault (Machine, yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x91Faa9a75aED4CcF3e96f84C50BB9C2A5f3E6d1d",
+        "role": "token (Machine share token yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x777678FB8cDA63ebFB98E08d3ed20eF0c29DB94f",
+        "role": "other (Hub Caliber, yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x26Bdb065602dA3525B3a98B2c598650b97C8AB60",
+        "role": "other (Depositor, yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x2A996c09fc5cd48e0688a234F41177875e0b6C51",
+        "role": "other (Redeemer, yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x865470be73E30bd8C9Ce75a593981961b259cE0e",
+        "role": "other (Fee Manager, yAAPLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x55f1B3CB53d2bfbC67F7cb01D3D84d240Af7c2c4",
+        "role": "vault (Machine, yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x2864E4da1e818aAE5982C2D9B7634e459c4e2E86",
+        "role": "token (Machine share token yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x7771Bb36365Cc151Db950481D5681C7Ab5Cc8648",
+        "role": "other (Hub Caliber, yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xD91E7e63DCA7899c72646a6d0FB145C167cdd18B",
+        "role": "other (Depositor, yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x21d6569a214646c3267d089D806d570f2168Eb50",
+        "role": "other (Redeemer, yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x8dc2B7Ef226F108B894E589b9d90dEa89CE5E534",
+        "role": "other (Fee Manager, yAMZNc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x82FC5772a6fd76D308444963359c796954Ff3651",
+        "role": "vault (Machine, yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x4fAce8A423fc7C99E10c0dfe92fBd9633aA863fD",
+        "role": "token (Machine share token yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x7773845AdD6ab5921E1D8CF0EA6df23310b069fe",
+        "role": "other (Hub Caliber, yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x26B50023Bd7e3618020a18bC7F9C6d2A777418AD",
+        "role": "other (Depositor, yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x2c42830Da2eF0c240CE599381d5D5483aE1327A6",
+        "role": "other (Redeemer, yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x2F665a724EaA7d759Fd2cfabe93077D4Fd2C1616",
+        "role": "other (Fee Manager, yGOOGLc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xc4aD7A9146bFEC1E0ce71345199172CA8824A220",
+        "role": "vault (Machine, yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x34Ee32b53E8F167240a16b771B54F4D96d454ACD",
+        "role": "token (Machine share token yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x7772edCcC6cbC297917421B6B13963E48f357f66",
+        "role": "other (Hub Caliber, yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x06cC7569b7708D3557B9af9A5E752Decb1AE7bf0",
+        "role": "other (Depositor, yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xac2c363D5bbD9B3C00a3aF013Db89aa1C8322F8C",
+        "role": "other (Redeemer, yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xd0b70ec27e7F805d5a3679E5e9C622EBAfA26BB6",
+        "role": "other (Fee Manager, yMETAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x073d562A17815e0266be74CAF15FbBD9D0f9B9a1",
+        "role": "vault (Machine, yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xAA27E79974EFa53276A866697FFF626f1cd0C7B4",
+        "role": "token (Machine share token yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x777702e6a7bA5BfFa7bBe033c1444f3FFd208c37",
+        "role": "other (Hub Caliber, yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xD72DB733a9D4b90Cf71060a45C2b87aB61400B04",
+        "role": "other (Depositor, yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xe547f9F14af41f25C2Cb705404ADCE1a8061f3Ba",
+        "role": "other (Redeemer, yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xB415Ba8d5A807b07F31c027C3E95403376a38819",
+        "role": "other (Fee Manager, yMSFTc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x473aD980F67487C03A8cf2A50C2a501C488bF9a3",
+        "role": "vault (Machine, yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xB862067aa005bE1530cB0CEDFdF33658f9Bb1E01",
+        "role": "token (Machine share token yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x7775D6DBfC5Cd57E9F78EBcE070EeD11e63640A5",
+        "role": "other (Hub Caliber, yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xC35dc5e4a2BeF3295E8C7d7b62Be12306000a3f8",
+        "role": "other (Depositor, yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x4026E6fBaB698F338046ef86007aE5936aDDa1a7",
+        "role": "other (Redeemer, yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0xF2d34f17599d1FAe163FE9190B854F29c6BbBc49",
+        "role": "other (Fee Manager, yNVDAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x584BEC800e3C0AE5B12FC329C9bCb30fD424f758",
+        "role": "vault (Machine, yTSLAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x0dE17a4Ec93e389A501925139E5FeEF30BE3d368",
+        "role": "token (Machine share token yTSLAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x77741552161B1451214231Af85d3F65d354fDC30",
+        "role": "other (Hub Caliber, yTSLAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x5611666e40798cf7046Adf01D7A60F89299Aaf57",
+        "role": "other (Depositor, yTSLAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x3F5666d4d73A4d300bf85aA52c51Aa2243511E0B",
+        "role": "other (Redeemer, yTSLAc)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Base",
+        "address": "0x5d5eb4d4f139C362e1B56b645fDd727a34e5F4C0",
+        "role": "other (Fee Manager, yTSLAc)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "unknown",
+    "about": "Makina is vault infrastructure on which professional operators run onchain yield strategies called Machines. Users deposit an asset (for example USDC, WETH or tokenized stocks) into a Machine and receive a share token. Operators execute strategies through Calibers on the hub and spoke chains, using the MakinaVM and Merkle-restricted instruction sets with onchain-enforced mandates and risk parameters."
+  }
+}

@@ -1,0 +1,82 @@
+```json
+{
+  "schema_version": 4,
+  "slug": "lorenzo-susd1+",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-01",
+  "model": "claude (exact version string not known to the model)",
+  "chat_url": null,
+  "grading_basis": "off-chain-only",
+  "grade": "unknown",
+  "headline": "8 BSC addresses catalogued (vault proxy, implementations, manager, Safe, USD1, funding wallet); Ethereum deployment unresolved; all from one secondary source.",
+  "short_headline": "8 BSC contracts; Ethereum unresolved",
+  "rationale": {
+    "findings": [
+      { "code": "D1", "text": "Direct BscScan fetch of the sUSD1+ proxy failed (URL could not be accessed). Web searches for BscScan/Etherscan name tags returned the stBTC token (0xf6718b2701D4a6498eF77D7c152b2137Ab28b8A3) and unrelated pages. No explorer page was fetched, so no explorer-sourced address is catalogued." },
+      { "code": "D2", "text": "The Lorenzo GitBook welcome page was fetched. It has no deployed-contracts list. No canonical deployments page was located, so deployed_contracts_doc is null." },
+      { "code": "D3", "text": "No audit PDFs were opened. protocol.audit_links is empty. The website footer has an 'Audits' link, but its target was not visible in the fetched text." },
+      { "code": "D4", "text": "GitHub fetches were blocked by the tool-call budget or allowlist, so no deployment artifacts were walked. The pharos.watch page cites the Lorenzo-Protocol GitHub org and an audit-report repo as sources." },
+      { "code": "D5", "text": "Binance (BSC): 8 addresses from the fetched pharos.watch dossier. Ethereum: zero addresses verified. Pharos states that no Ethereum token contract or bridge escrow was verified for sUSD1+." },
+      { "code": "D6", "text": "No factory or enumeration view was read. The pharos.watch page reports getVaultsLength()=2 on the CeDeFiManager at one pinned block, with vault 0 being the sUSD1+ proxy. Vault 1 was not identified." },
+      { "code": "D7", "text": "Roles were assigned tentatively from the pharos.watch descriptions. actor_class is 'unknown' wherever bytecode or Safe state was not read this run. The Safe's 2-of-3 threshold is Pharos's claim and was not re-verified." },
+      { "code": "D8", "text": "Every admin_addresses entry traces to the fetched pharos.watch page. Addresses seen only in search snippets are in unknowns[], not admin_addresses[]." }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is unknown: walked the Lorenzo website, GitBook welcome page and the pharos.watch dossier, and catalogued 8 BSC addresses. Explorer, GitHub and defipunkd reads were unavailable."
+  },
+  "evidence": [
+    {
+      "url": "https://pharos.watch/stablecoin/susd1plus-lorenzo/",
+      "shows": "Secondary-source dossier (not a primary source class). Lists the BSC sUSD1+ proxy 0x4f2760b32720f013e900dc92f65480137391199b, current implementation 0x972c27ee69b19d7648cef365700c22713a9a31fd, CeDeFiManager proxy 0x507ec48ef26919a205a9f3b8aaf69532e20c0987 with implementation 0x6e0f4dc0d748e4917b418357d989b2023b8b7a20, and a 2-of-3 Safe 0x60707dfd714c3ac2f086d284145cd8cc6915262f holding BOSS_ROLE/MANAGER_ROLE/CREATE_VAULT_ROLE (and OPERATOR_ROLE per its freeze section). It also lists underlying USD1 0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d and a configured funding destination 0x8fc570c84ee087c1102ed3f137db329980f08c4c (empty bytecode per Pharos). A second implementation 0xaafe784a51f119d38e57717fd8a00f844bd86f13 is labelled 'current' in its bridging section, which conflicts with 0x972c.... It also states that no Ethereum token contract was verified, and links the GitHub org, the GitBook docs and an audit-report repo.",
+      "chain": "Binance",
+      "address": "0x4f2760b32720f013e900dc92f65480137391199b"
+    },
+    {
+      "url": "https://lorenzo-protocol.xyz/home",
+      "shows": "Official website fetched. It describes OTFs and Earn Vaults, and has footer links for Documentation, Audits, GitBook, GitHub and Explorer. It has no contract addresses in the fetched text."
+    },
+    {
+      "url": "https://lorenzo-protocol.gitbook.io/docs",
+      "shows": "Official GitBook docs welcome page fetched. It has community links only and no deployed-contract list."
+    }
+  ],
+  "unknowns": [
+    "D1-offchain: fetch of https://bscscan.com/address/0x4f2760b32720f013e900dc92f65480137391199b#code failed ('URL could not be accessed'). Etherscan/BscScan name-tag searches surfaced only stBTC and unrelated addresses, with no sUSD1+ explorer page body.",
+    "D1: no Ethereum explorer search was possible. An Etherscan search snippet showed the stBTC token 0xf6718b2701D4a6498eF77D7c152b2137Ab28b8A3, which is a different Lorenzo product and is not catalogued as sUSD1+ scope.",
+    "D2: no canonical deployed-contracts page found. Only the GitBook welcome page was fetched. The GitBook llms.txt index (https://lorenzo-protocol.gitbook.io/docs/llms.txt) and the FAL docs pages were not fetched because the tool-call budget ran out.",
+    "D3: audit reports not opened. Candidate sources are the Lorenzo-Protocol/audit-report GitHub repo (linked from the pharos.watch page) and a Cantina 'Lorenzo OTF Contract' report that appeared in search results. Neither was fetched, so protocol_metadata.audits is empty.",
+    "D4: github.com/Lorenzo-Protocol/ and OTF-Contract could not be fetched (tool-call limit). No commit SHA pinned and no deployment artifacts walked. Other repos seen in search results: https://github.com/Lorenzo-Protocol/lorenzo_vault_contract and https://github.com/Lorenzo-Protocol/lorenzo.",
+    "D5: chain Ethereum: zero addresses verified from fetched sources. A search snippet (X post, not fetched) links an Ethereum vault page with vaultId=0x8f18f2c97d2f5ec0e1d5b91c1d2ce245a9151972&chainId=1. The address is unverified, so it is excluded from admin_addresses (D8). Next run should fetch it on etherscan.io and check the Interport bridge route.",
+    "D5: the pharos.watch page says Lorenzo's bridge UI maps sUSD1+ Ethereum<->BNB Chain via Interport. No bridge contract address is known.",
+    "D6: CeDeFiManager getVaultsLength()=2 per Pharos at one pinned block. Vault index 1 was not identified. Next run should call getVault with args=1 on the manager via the read API.",
+    "D8: BANK governance token 0x3aee7602b612de36088f3ffed8c8f10e86ebf2bf appeared only in a CoinGecko search snippet and was not fetched. Also seen only in a search snippet (idgr.de): BANK 'tgeContract' 0x1716ECE3AD0803DF784eA57a38722d66305d536f. Neither is in admin_addresses.",
+    "D8: the address 0x41A99Bd0d0aabb16945d57F852C243172A177bF0 and other BscScan search hits had no Lorenzo tag in the snippets, so they were excluded.",
+    "D7: Safe threshold, owners, and the manager role holders were not read on-chain. They rely on Pharos's reported reads at BSC blocks around 125061021 and 128504671. The defipunkd read API call was rejected by the allowlist because the address was not pre-pinned.",
+    "D7: implementation conflict. Pharos names 0x972c27ee... as the exact-match implementation at block 128504671 (2026-10-19) and 0xaafe784a... as 'current' in an older (2026-08-16) bridging note. Both are recorded. The control slice should call implementation or read the EIP-1967 slot."
+  ],
+  "protocol_metadata": {
+    "github": ["https://github.com/Lorenzo-Protocol/"],
+    "docs_url": "https://lorenzo-protocol.gitbook.io/docs",
+    "audits": [],
+    "governance_forum": null,
+    "voting_token": null,
+    "bug_bounty_url": null,
+    "security_contact": null,
+    "deployed_contracts_doc": null,
+    "admin_addresses": [
+      { "chain": "Binance", "address": "0x4f2760b32720f013e900dc92f65480137391199b", "role": "vault (sUSD1+ proxy / share token, UUPS per Pharos)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0x972c27ee69b19d7648cef365700c22713a9a31fd", "role": "other (sUSD1+ vault implementation, exact-match per Pharos)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0xaafe784a51f119d38e57717fd8a00f844bd86f13", "role": "other (sUSD1+ implementation, possibly older/superseded per Pharos bridging note)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0x507ec48ef26919a205a9f3b8aaf69532e20c0987", "role": "admin (CeDeFiManager proxy; controls vault minting, blacklist/freeze, NAV setting)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0x6e0f4dc0d748e4917b418357d989b2023b8b7a20", "role": "other (CeDeFiManager UUPS implementation)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0x60707dfd714c3ac2f086d284145cd8cc6915262f", "role": "multisig (2-of-3 Safe holding BOSS_ROLE/MANAGER_ROLE/CREATE_VAULT_ROLE/OPERATOR_ROLE on CeDeFiManager, per Pharos; not re-verified)", "actor_class": "multisig" },
+      { "chain": "Binance", "address": "0x8d0d000ee44948fc98c9b98a4fa4921476f08b0d", "role": "token (USD1, underlying asset)", "actor_class": "unknown" },
+      { "chain": "Binance", "address": "0x8fc570c84ee087c1102ed3f137db329980f08c4c", "role": "other (configured BSC funding destination for portfolio; empty bytecode per Pharos)", "actor_class": "unknown" }
+    ],
+    "upgradeability": "upgradeable",
+    "about": "Lorenzo's USD1+ On-Chain Traded Fund (OTF) lets users deposit USD1, USDT or USDC and receive sUSD1+, a non-rebasing share token whose unit NAV rises as the fund earns yield. The fund combines real-world-asset yield, CeFi quantitative trading and DeFi strategies, and redemptions settle in USD1. It follows an on-chain fundraising, off-chain execution, on-chain settlement model, per the Pharos review and the Lorenzo website."
+  }
+}
+```
