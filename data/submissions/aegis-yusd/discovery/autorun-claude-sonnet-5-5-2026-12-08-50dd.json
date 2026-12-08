@@ -1,0 +1,129 @@
+{
+  "schema_version": 4,
+  "slug": "aegis-yusd",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-08",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "off-chain-only",
+  "grade": "unknown",
+  "headline": "6 core contracts catalogued across Ethereum and BNB Chain (2 tokens, 2 mint/redeem, 2 rewards); no admin/owner/multisig addresses found.",
+  "short_headline": "6 contracts across 2 chains",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Block-explorer name-tag search could not be run. The etherscan.io searchHandler URL was rejected by the fetch allowlist, and the direct etherscan.io page for the Ethereum mint/redeem address was also rejected. No explorer-tagged addresses were recorded."
+      },
+      {
+        "code": "D2",
+        "text": "The official mint page at aegis.im/mint lists 6 addresses: YUSD token, mint/redeem and rewards-claim contracts on both Ethereum and BNB Chain. The docs page docs.aegis.im/smart-contracts could not be fetched directly; it appeared only as a search snippet, so its extra sYUSD addresses are recorded in unknowns, not admin_addresses."
+      },
+      {
+        "code": "D3",
+        "text": "protocol.audit_links is empty. The only audit lead is a Sherlock repo, 2025-04-aegis-op-grant, seen as a search snippet that lists the same 6 addresses. It was not fetched, so no audit address table was walked."
+      },
+      {
+        "code": "D4",
+        "text": "The Aegis-im/aegis-contracts repo root was fetched. It has deployments/, .openzeppelin/, layerzero-tools/ and owners.csv entries, but no pinned commit SHA was obtained. The deployments/ subtree fetch was denied, so no deployment artifacts were read."
+      },
+      {
+        "code": "D5",
+        "text": "Both pinned chains (Ethereum, Binance) have 3 addresses each from aegis.im/mint. Other chains appear only in a third-party search snippet and are recorded in unknowns."
+      },
+      {
+        "code": "D6",
+        "text": "No factory contracts were identified; the architecture appears to be single mint/redeem contracts per chain. No children were enumerated."
+      },
+      {
+        "code": "D7",
+        "text": "Roles assigned from the labels on aegis.im/mint: token for YUSD, and 'other' with a descriptive suffix for mint/redeem and rewards contracts. Actor class is 'unknown' because no bytecode was read."
+      },
+      {
+        "code": "D8",
+        "text": "Only addresses present in a fetched page body (aegis.im/mint) are in admin_addresses. Snippet-only sightings are in unknowns with D8 codes."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is unknown. Walked the aegis.im/mint page and the GitHub repo root, and catalogued 6 addresses on 2 chains. Explorer, docs-page, audit and deployment-artifact fetches were blocked, and no owner/admin/multisig addresses were discovered."
+  },
+  "evidence": [
+    {
+      "url": "https://aegis.im/mint",
+      "shows": "The official Aegis site lists the Ethereum addresses: YUSD token 0x4274cD7277C7bb0806Bd5FE84b9aDAE466a8DA0a, Mint/Redeem 0xA30644CA67E0A93805c443Df4A6E1856d8Bd815B, Rewards Claiming 0x8aDCFAf1B64Cc514524B80565bCc732273dDEafD. It also lists the BNB addresses: YUSD token 0xAB3dBcD9B096C3fF76275038bf58eAC10D22C61f, Minting 0x39dF2D423df0BDDBA28f23C15c65a86554A2e141, Rewards 0x93eFAA2d2f6c3600d794233ed7E751d086E5B75E. It also links the Docs (https://docs.aegis.im) and GitHub org, and says minting is by onboarded minters who complete KYC and deposit USDT/USDC/DAI.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://github.com/Aegis-im/aegis-contracts",
+      "shows": "Public Aegis contracts repo (master branch, 134 commits). Folder listing includes deployments/, .openzeppelin/, layerzero-tools/, contracts/, and owners.csv, aegis-minting-jusd-args-mainnet.js, verify-args-bnbMainnet.js. The README references sYUSD (ERC4626) and LayerZero cross-chain YUSD deployment docs. No commit SHA was pinned."
+    },
+    {
+      "url": "https://app.aegis.im",
+      "shows": "The protocol website was fetched and returned only a title ('Aegis') and a background video link; no contract or documentation content (SPA shell)."
+    }
+  ],
+  "unknowns": [
+    "D1: etherscan.io/searchHandler?term=YUSD was rejected by the fetch allowlist. The etherscan.io address page for 0xA30644CA67E0A93805c443Df4A6E1856d8Bd815B was also rejected. No bscscan name-tag search was attempted. A search for the mint contract returned no Aegis-specific explorer results.",
+    "D1-offchain: no on-chain/explorer page was successfully fetched for any Aegis address this run. This is why grading_basis is off-chain-only.",
+    "D2: docs.aegis.im/smart-contracts could not be fetched (access error). Only a search snippet showed it, which lists the same 6 addresses plus sYUSD on Ethereum 0xfE0ccc9942E98C963Fe6b4e5194EB6e3Baa4cb64 and sYUSD on BSC 0x24DB057b19241eeFB9B522e8627C293Ed8f93Af2. Snippet-only, so not promoted to admin_addresses.",
+    "D8: sYUSD (staking vault) Ethereum 0xfE0ccc9942E98C963Fe6b4e5194EB6e3Baa4cb64 and BSC 0x24DB057b19241eeFB9B522e8627C293Ed8f93Af2 are snippet-only sightings from docs.aegis.im/smart-contracts. Next run should verify them via a fetch.",
+    "D8: a pharos.watch search snippet lists additional YUSD token deployments: Avalanche/Base/Monad/Katana 0xca2671dcd031a72359f456c212f62a9bda737cd7 and Arbitrum/Plasma 0xf07781182b47e728b040f9e35321260e359ff9f7. A snowscan snippet labels the 0xca26… contract 'YUSDOFT' (LayerZero OFT). These are snippet-only and outside protocol.chains, so they were not promoted.",
+    "D3: protocol.audit_links is empty. The Sherlock repo https://github.com/sherlock-audit/2025-04-aegis-op-grant appeared in search (scope: AegisConfig, AegisMinting, AegisOracle, AegisRewards, YUSD, ClaimRewardsLib, OrderLib) but was not fetched (tool call budget exhausted), so no audit PDF or report was opened and protocol_metadata.audits is empty.",
+    "D4: deployments/ directory (https://github.com/Aegis-im/aegis-contracts/tree/master/deployments) fetch was denied (domain permission error). owners.csv, .openzeppelin/ and layerzero-tools/ were not opened. These may contain owner/proxy addresses. No commit SHA was pinned.",
+    "D5: chain Binance: only the 3 addresses from aegis.im/mint were surfaced; no explorer (bscscan) page was fetched. chain Ethereum: same limitation.",
+    "D6: no factory/enumeration contract identified; no read-API calls could be made because no surfacer URLs were pinned and the allowlist rejects constructed URLs.",
+    "D7: owner/admin/proxy-admin/guardian/oracle (AegisOracle, AegisConfig) contract addresses were not found in any fetched source. Role classification of the 6 addresses is label-based only, with no bytecode or ABI read.",
+    "C-owner: AegisConfig and AegisOracle contracts (named in the Sherlock scope snippet and repo test list) have no known deployed addresses; the next run should look them up from the deployments/ folder or the AegisMinting ABI.",
+    "D8: governance forum, bug bounty, and security contact were not located in fetched pages."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/Aegis-im/aegis-contracts"
+    ],
+    "docs_url": "https://docs.aegis.im",
+    "audits": [],
+    "deployed_contracts_doc": "https://aegis.im/mint",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0x4274cD7277C7bb0806Bd5FE84b9aDAE466a8DA0a",
+        "role": "token (YUSD)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xA30644CA67E0A93805c443Df4A6E1856d8Bd815B",
+        "role": "other (YUSD Mint/Redeem contract)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8aDCFAf1B64Cc514524B80565bCc732273dDEafD",
+        "role": "other (Rewards claiming contract)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Binance",
+        "address": "0xAB3dBcD9B096C3fF76275038bf58eAC10D22C61f",
+        "role": "token (YUSD)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Binance",
+        "address": "0x39dF2D423dF0BDDBA28f23C15c65a86554A2e141",
+        "role": "other (YUSD Mint/Redeem contract)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Binance",
+        "address": "0x93eFAA2d2f6c3600d794233ed7E751d086E5B75E",
+        "role": "other (Rewards claiming contract)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "unknown",
+    "about": "Aegis issues YUSD, a delta-neutral stablecoin described on its site as backed by Bitcoin. Approved (onboarded, KYC-verified) minters deposit USDT, USDC or DAI into the Aegis mint/redeem smart contract to mint YUSD. Separate rewards-claim contracts on each chain distribute yield to YUSD holders."
+  }
+}
