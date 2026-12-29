@@ -1,0 +1,515 @@
+{
+  "schema_version": 4,
+  "slug": "felix-cdp",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-29",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "mixed",
+  "grade": "unknown",
+  "headline": "65 contracts catalogued on Hyperliquid L1 (HyperEVM): feUSD CDP core across 4 collateral branches, 6 Vanilla (Morpho) vaults, plus factory, vault owner and deployer; no governance or multisig located.",
+  "short_headline": "65 contracts on HyperEVM",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Direct hyperevmscan.io fetch of the Felix USDT0 Vault (0xFc51...151e) returned a public name tag 'Felix: USDT0 Vault', a 'Felix' label, and creator tag 'Felix: Deployer' (0x782c4A94...AfEF). A generic name-tag search page was not fetched; further 'Felix: Deployer'-tagged addresses appeared only as search snippets and are in unknowns."
+      },
+      {
+        "code": "D2",
+        "text": "Official developer docs page 'Market 1: feUSD CDP' lists feUSD, Collateral Registry, Hint Helpers, WHYPE and per-branch contract sets for WHYPE, UBTC, kHYPE and wstHYPE. 'Market 2: Vanilla' lists 6 MetaMorpho lending vaults and the Morpho core contract. All were recorded."
+      },
+      {
+        "code": "D3",
+        "text": "The audit page says the Felix CDP is a Liquity V2 fork audited upstream by Dedaub, ChainSecurity, Recon, Coinspect and Three Sigma, with Certora formal verification. Felix-specific Dedaub/Coinspect reports are embedded as gitbook file attachments that were not fetchable, so no audit-scope address tables were extracted."
+      },
+      {
+        "code": "D4",
+        "text": "protocol.github is empty and no repo link appeared on the fetched docs pages. No deployment artifacts were walked."
+      },
+      {
+        "code": "D5",
+        "text": "Only one chain is pinned (Hyperliquid L1 / HyperEVM). All catalogued addresses are on that chain."
+      },
+      {
+        "code": "D6",
+        "text": "The CDP uses fixed per-collateral branches rather than a factory enumeration. The USDT0 vault was created via Morpho MetaMorpho Factory v1.1 (0xec05...4e53), and the factory's allVaults enumeration was not read. The defipunkd read API does not list HyperEVM (chain 999) among supported chainIds, so no factory child reads were possible."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned from docs labels: feUSD=token, Collateral Registry=other, branch pools=pool, Borrower Operations=other, Price Feed=oracle, MetaMorpho vaults=vault. actor_class is 'unknown' throughout, since no bytecode or Safe reads were done."
+      },
+      {
+        "code": "D8",
+        "text": "Every admin_addresses entry traces to a fetched URL (Felix docs Market 1/Market 2 pages or the hyperevmscan page for the USDT0 vault). Search-snippet-only sightings are listed in unknowns, not in admin_addresses."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery slice, so grade is unknown by definition: the Felix docs (Market 1 and Market 2), the USDT0 vault explorer page and the audit page were walked and 65 addresses catalogued; governance, multisig, timelock and proxy-admin addresses were not found."
+  },
+  "evidence": [
+    {
+      "url": "https://www.usefelix.xyz?ref=4BF702FF",
+      "shows": "Website fetch returned only meta tags: Felix Protocol, stablecoin/CDP/feUSD keywords, Hyperliquid, with no addresses. Used as the capability probe.",
+      "chain": "Hyperliquid L1",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://usefelix.gitbook.io/felix-docs/advanced/smart-contract-audits#felix-audits",
+      "shows": "Audit page: the Liquity V2 codebase is the foundation of Felix's CDP, with upstream audits by Dedaub, ChainSecurity, Recon, Coinspect and Three Sigma and Certora formal verification. Felix changes are mint caps, admin trove-parameter adjustment and admin pausing. Docs state all Felix contracts retain upgradability.",
+      "chain": "Hyperliquid L1",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://usefelix.gitbook.io/docs/llms.txt",
+      "shows": "Docs index. Lists Developers pages (Market 1: feUSD CDP, Market 2: Vanilla), Advanced (Audits, Risk Management) and Lending products. Confirms the docs root is https://usefelix.gitbook.io/docs.",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://usefelix.gitbook.io/docs/developers/market-1-feusd-cdp.md",
+      "shows": "Canonical deployed-addresses page for the feUSD CDP. Gives feUSD token 0x02c6a2fa..., Collateral Registry, Hint Helpers, WHYPE, and per-branch (WHYPE, UBTC, kHYPE, wstHYPE) Active Pool, Address Registry, Borrower Operations, Collateral Surplus Pool, Default Pool, Gas Pool, Price Feed, Sorted Troves, Stability Pool, Trove Manager, Trove NFT. Also lists the WHYPE zappers and the feUBTC wrapper. wstHYPE is labelled 'coming soon'.",
+      "chain": "Hyperliquid L1",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://usefelix.gitbook.io/docs/developers/market-2-vanilla.md",
+      "shows": "Vanilla Markets are built on Morpho. Lists 6 lending vaults (USDe, USDT0, USDT0 Frontier, USDhl, USDhl Frontier, HYPE) and the Morpho core contract 0x68e37de8d93d3496ae143f2e900490f6280c57cd. Also lists 20 Morpho market IDs (IDs are not addresses).",
+      "chain": "Hyperliquid L1",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://hyperevmscan.io/address/0xfc5126377f0efc0041c0969ef9ba903ce67d151e",
+      "shows": "Explorer page tagged 'Felix: USDT0 Vault' (MetaMorphoV1_1, verified). Contract creator is 'Felix: Deployer' 0x782c4A946c94137237c3dd19E7D390c50Ef7AfEF, via Morpho MetaMorpho Factory v1.1 0xec051b19d654C48c357dC974376DeB6272f24e53. Constructor args show owner 0x2157f54f7a745c772e686AA691Fa590B49171eC9, Morpho 0x68e37dE8..., initialTimelock 0, asset 0xB8CE59FC... (USDT0). The 'Reallocate' tx sender is 0xDd00059904ddF45e30b4131345957f76F26b8f6c.",
+      "chain": "Hyperliquid L1",
+      "address": "0xfc5126377f0efc0041c0969ef9ba903ce67d151e",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    },
+    {
+      "url": "https://usefelix.gitbook.io/docs/advanced/risk-management.md",
+      "shows": "Felix works with Anthias Labs on risk monitoring and parameterization, and uses RedStone Oracles as the primary crypto price source. No addresses given.",
+      "chain": "Hyperliquid L1",
+      "fetched_at": "2026-12-29T12:30:00Z"
+    }
+  ],
+  "unknowns": [
+    "D1: hyperevmscan.io name-tag search page (searchHandler / label/felix listing) was not fetched. Only the single-address vault page was fetched, so the full list of 'Felix'-labelled addresses is incomplete.",
+    "D1: Further 'Felix: Deployer'-tagged addresses appeared only in search snippets and were not fetched as pages, so they are excluded from admin_addresses (D8): 0x754d069baccB22F80eD46E5B4aFEC08c3B891a69, 0x5f5272eCaf3C9ef83697c7A0f560a8B8286108C7, 0x808f72b6ff632fba005c88b49c2a76ab01cab545.",
+    "D2: Dev-docs page for the USDhl stablecoin (usefelix.gitbook.io/usdhl/advanced/developers) appeared in search only. It was not fetched, so USDhl 0xb50A96253aBDF803D85efcDce07Ad8becBc52BD5 and Hyperlane portal 0x36f586A30502AE3afb555b8aA4dCc05d233c2ecE are not in admin_addresses.",
+    "D2: Docs for perps (FLX HIP-3 DEX) and spot equities were not walked. They are out of the CDP scope but may hold additional addresses.",
+    "D3: Felix-specific Dedaub and Coinspect audit reports are gitbook file attachments with no resolvable URL in the fetched page. Upstream Liquity V2 report PDFs/URLs were listed but not opened. No audit-scope address tables were extracted, and the audit URLs below were not fetched.",
+    "D4: protocol.github is empty, and no Felix GitHub repo was found in the fetched docs. No Foundry broadcast or deployments JSON was walked. Felix's Liquity V2 fork source is therefore not pinned to a commit.",
+    "D5: chain Hyperliquid L1: no block-pinned defipunkd read API data. chainId 999 is not in the supported chainIds list, so surfacer URLs cannot be generated or crawled.",
+    "D6: Morpho MetaMorpho Factory v1.1 (0xec051b19d654C48c357dC974376DeB6272f24e53) allVaults enumeration not read. Felix Frontier or curated vaults beyond the 6 in docs may exist. Cap notice: no factory children enumerated.",
+    "D7: actor_class is 'unknown' for all entries; no bytecode, owner() or Safe reads were performed. The vault owner 0x2157f54f... and the allocator 0xDd000599... are unclassified (EOA vs multisig not determined). The Liquity V2 branch owner/admin/pauser addresses (Felix admin controlling mint caps and pause) were not found. Docs say admin rights are retained and contracts remain upgradeable, but no admin address or timelock was located.",
+    "D8: Docs state all Felix contracts 'retain upgradability' but no proxy or implementation addresses were read, so protocol_metadata.upgradeability is left 'unknown'.",
+    "D1-offchain: No governance forum, bug bounty page or security contact was found in the fetched pages. Those protocol_metadata fields are null."
+  ],
+  "protocol_metadata": {
+    "github": [],
+    "docs_url": "https://usefelix.gitbook.io/docs",
+    "audits": [],
+    "deployed_contracts_doc": "https://usefelix.gitbook.io/docs/developers/market-1-feusd-cdp.md",
+    "admin_addresses": [
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x02c6a2fa58cc01a18b8d9e00ea48d65e4df26c70",
+        "role": "token (feUSD stablecoin)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9de1e57049c475736289cb006212f3e1dce4711b",
+        "role": "other (Collateral Registry; redemption entry point)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xa32e89c658f7fdcc0bdb2717f253bacd99f864d4",
+        "role": "other (Hint Helpers)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x5555555555555555555555555555555555555555",
+        "role": "token (WHYPE, collateral)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x999876BC29Bc2251539C900a1bCfC6C934991F49",
+        "role": "router (WHYPE Zapper)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xd389c600B302C05e619a25112B27eA07C62A6c8c",
+        "role": "router (WHYPE Zapper, deprecated)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x39ebba742b6917d49d4a9ac7cf5c70f84d34cc9e",
+        "role": "pool (WHYPE branch Active Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x7201fb5c3ba06f10a858819f62221ae2f473815d",
+        "role": "other (WHYPE branch Address Registry)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x5b271dc20ba7beb8eee276eb4f1644b6a217f0a3",
+        "role": "other (WHYPE branch Borrower Operations)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9182e36bd7cceb71812c766c4464208ad9c122ca",
+        "role": "pool (WHYPE branch Collateral Surplus Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xa1e95e74d07fec324a82cd2ef19ebcb33907c605",
+        "role": "pool (WHYPE branch Default Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x7560059081ede2ff6c6b980fd1ee9a53df4e9935",
+        "role": "pool (WHYPE branch Gas Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x12a1868b89789900e413a6241ca9032dd1873a51",
+        "role": "oracle (WHYPE branch Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xd1caa4218808eb94d36e1df7247f7406f43f2ef6",
+        "role": "other (WHYPE branch Sorted Troves)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x576c9c501473e01ae23748de28415a74425efd6b",
+        "role": "pool (WHYPE branch Stability Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x3100f4e7bda2ed2452d9a57eb30260ab071bbe62",
+        "role": "other (WHYPE branch Trove Manager)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x5ad1512e7006fdbd0f3ebb8aa35c5e9234a03aa7",
+        "role": "token (WHYPE branch Trove NFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+        "role": "token (UBTC, collateral)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xefbd9cfe88235f0e648aefb52c8e8dc152a9ad6f",
+        "role": "token (feUBTC, Felix UBTC decimals wrapper)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x8d99575ebbbda038a626ca769561c16fdd7a5939",
+        "role": "pool (UBTC branch Active Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xfc4e20bd9f0e4f8782bea92a7bd8002367882407",
+        "role": "other (UBTC branch Address Registry)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x36b7bd65276eda7cdc5f730da5cdb7ee7736672e",
+        "role": "other (UBTC branch Borrower Operations)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xe7aba857f8e2c95462e69b93c7ea78ac19aafe38",
+        "role": "pool (UBTC branch Collateral Surplus Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x50743a84c68a9d14d93364ed31afa4012183df1c",
+        "role": "pool (UBTC branch Default Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x8b71c92edf02dff693042e4e808d0568ccf0a137",
+        "role": "pool (UBTC branch Gas Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xf59f338424062dd1d44a9b4dd2721128a45358ab",
+        "role": "oracle (UBTC branch Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x642d979341eaac9c10623f5a58283aa72f6e2fa9",
+        "role": "other (UBTC branch Sorted Troves)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xabf0369530205ae56dd4c49629474c65d1168924",
+        "role": "pool (UBTC branch Stability Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xbbe5f227275f24b64bd290a91f55723a00214885",
+        "role": "other (UBTC branch Trove Manager)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xad8a43ac8da98990efa4d5ec7b91135965d5846b",
+        "role": "token (UBTC branch Trove NFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+        "role": "token (kHYPE, collateral)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xbfd0b103a49faf426f36864d19f5d871bf411a5a",
+        "role": "pool (kHYPE branch Active Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x382d2fe4eed8e35a5855321e62fd45ad60ca589f",
+        "role": "other (kHYPE branch Address Registry)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x3a2a181ab6e4ffb77c87ee201041a0806dadc397",
+        "role": "other (kHYPE branch Borrower Operations)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x246aceb6b121fe2cb7ec76fcf8e667fb8096f7b0",
+        "role": "pool (kHYPE branch Collateral Surplus Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xee6d1804feb4817d6db77f6f31b86673d7fc195f",
+        "role": "pool (kHYPE branch Default Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xea5d5a859be7c96aa0481ed35170af8e277a9f8e",
+        "role": "pool (kHYPE branch Gas Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x0a04e685f12e47b22b03c3763add63f1dd73265c",
+        "role": "oracle (kHYPE branch Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x6bc81472c10ec526c14c8b0e8faa282f9368f86f",
+        "role": "other (kHYPE branch Sorted Troves)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x56a346e0730cb209a93964c41cd36098030779ab",
+        "role": "pool (kHYPE branch Stability Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x7c07bb77b1cf9a5b40d92f805c10d90c90957e4a",
+        "role": "other (kHYPE branch Trove Manager)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9d08780deec2270b8296f520b3fb28346abf6036",
+        "role": "token (kHYPE branch Trove NFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+        "role": "token (wstHYPE, collateral)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x7abca40474d6b5f000f801d7fe7e0df4c89425ff",
+        "role": "pool (wstHYPE branch Active Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x6a1ce00901c3deb2683a6c63fcd158cc3adc2740",
+        "role": "other (wstHYPE branch Address Registry)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x389c03c1f77981d158fbe286e7cafac2bb2fe83e",
+        "role": "other (wstHYPE branch Borrower Operations)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x339d10ba20f3575ec9b44275f978dd38386f0f32",
+        "role": "pool (wstHYPE branch Collateral Surplus Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x535a9ff6bfd0d9f1b64fe03f185b0af8ddeb7bd1",
+        "role": "pool (wstHYPE branch Default Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x5db69b925c35b85905255f0b9443bfefda97fce0",
+        "role": "pool (wstHYPE branch Gas Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x067e69ad6bdb8ee95cac31b34626f48eb6f169a2",
+        "role": "oracle (wstHYPE branch Price Feed)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xa82c325553baee63bd97604e10a7cc40482008a1",
+        "role": "other (wstHYPE branch Sorted Troves)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xadfba621a75beced7dd1727b2067047b7eeedc8b",
+        "role": "pool (wstHYPE branch Stability Pool)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x58446c58caa8a6f6cc8be343f812ebf0b997c001",
+        "role": "other (wstHYPE branch Trove Manager)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x7d29515fc4eaef2a01c46218b4cb8d2d8ae437e4",
+        "role": "token (wstHYPE branch Trove NFT)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x68e37de8d93d3496ae143f2e900490f6280c57cd",
+        "role": "other (Morpho Blue core used by Vanilla markets)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x835febf893c6dddee5cf762b0f8e31c5b06938ab",
+        "role": "vault (Vanilla USDe lending vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xfc5126377f0efc0041c0969ef9ba903ce67d151e",
+        "role": "vault (Felix: USDT0 Vault, MetaMorphoV1_1)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9896a8605763106e57A51aa0a97Fe8099E806bb3",
+        "role": "vault (Vanilla USDT0 Frontier vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x9c59a9389D8f72DE2CdAf1126F36EA4790E2275e",
+        "role": "vault (Vanilla USDhl lending vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x66c71204B70aE27BE6dC3eb41F9aF5868E68fDb6",
+        "role": "vault (Vanilla USDhl Frontier vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x2900ABd73631b2f60747e687095537B673c06A76",
+        "role": "vault (Vanilla HYPE lending vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x2157f54f7a745c772e686AA691Fa590B49171eC9",
+        "role": "owner (constructor owner of Felix: USDT0 Vault; EOA vs multisig unverified)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0x782c4A946c94137237c3dd19E7D390c50Ef7AfEF",
+        "role": "other (explorer-tagged 'Felix: Deployer', creator of USDT0 vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xec051b19d654C48c357dC974376DeB6272f24e53",
+        "role": "factory (Morpho: MetaMorpho Factory v1.1, per explorer tag)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xDd00059904ddF45e30b4131345957f76F26b8f6c",
+        "role": "other (frequent 'Reallocate' caller on USDT0 vault; likely allocator)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Hyperliquid L1",
+        "address": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+        "role": "token (USDT0, USDT0 vault asset)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "unknown",
+    "about": "Felix CDP lets users deposit collateral such as HYPE, UBTC, kHYPE or wstHYPE and borrow the USD stablecoin feUSD at user-set interest rates. It is built on the Liquity V2 codebase with added mint caps, admin parameter control and an admin pause, and runs as independent collateral branches. Stability Pool depositors earn borrower interest and liquidation proceeds. Felix also runs separate Morpho-based 'Vanilla' lending markets and vaults on HyperEVM."
+  }
+}

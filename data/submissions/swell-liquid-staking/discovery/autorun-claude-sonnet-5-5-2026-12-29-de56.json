@@ -1,0 +1,211 @@
+{
+  "schema_version": 4,
+  "slug": "swell-liquid-staking",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-29",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grade": "unknown",
+  "headline": "14 contracts catalogued on Ethereum (swETH/rswETH tokens, staking infra, earnETH vault set, SWELL token); proxy admin and multisig not yet resolved; admin-key compromise advisory dated 2026-10-22.",
+  "short_headline": "14 contracts on Ethereum; admin unresolved",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "The Etherscan page for 0xf951E335afb289353dc249e82926178EaC7DEd78 carries the public name tag 'Swell Network: swETH Token' and the 'Swell' label. It also surfaces tagged neighbours: 'Swell Network: Deposit Manager' (0xb3D9cf8E...) and 'Swell Network: Deployer' (0x174ae6eb...). The searchHandler endpoint itself was not fetched, and there was no fetch budget left to query other name tags. Protocol chains is Ethereum only."
+      },
+      {
+        "code": "D2",
+        "text": "The official 'Deployed addresses' page (docs.swellnetwork.io/developers/deployed-addresses) was fetched. Its default tab lists swETH, the swETH Deposit Manager, the swETH Node Operator Registry, the earnETH set (boringVault, manager, accountant, teller, rolesAuthority) and the SWELL token. The page is marked 'Last updated 2 years ago'. Other tabs (Liquid Restaking, BTC, rSWELL) were not rendered in the fetched body."
+      },
+      {
+        "code": "D3",
+        "text": "The audit page linked in the context (docs.swellnetwork.io/swell/risks/smart-contract-audits) failed to fetch. Search results confirm Sigma Prime reviews of Swell (Sept 2022, April 2023, Feb 2024 'Barracuda Updates'), but no report PDF was opened and no in-scope address table was extracted."
+      },
+      {
+        "code": "D4",
+        "text": "Not walked. No repo was pinned, and the docs page links the GitHub org https://github.com/SwellNetwork. Fetch budget was exhausted before any repo or commit could be opened."
+      },
+      {
+        "code": "D5",
+        "text": "Only Ethereum is pinned. The swETH Etherscan page's multichain panel shows balances for the same address on Arbitrum and Base. A 0xCERT advisory says DeFiLlama also lists Arbitrum, Base and Hyperliquid L1. None of these were enumerated."
+      },
+      {
+        "code": "D6",
+        "text": "No factory enumeration was performed. A VaultFactory and a RegistryFactory appear only in a search snippet of the docs page, so they are D8-demoted. No factory read was possible because the read-API surfacer URLs were not allowlisted (no addresses were pinned)."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned from Etherscan tags and docs labels only. Proxy type for swETH is TransparentUpgradeableProxy (EIP-1967) with implementation 0xce95ba82...fbfC. Actor classes are 'unknown' because no bytecode or Safe reads were performed."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses[] traces to a successfully fetched body: the docs page, the swETH Etherscan page, or the 0xCERT advisory. Search-snippet-only addresses are listed in unknowns[]."
+      },
+      {
+        "code": "Incident",
+        "text": "A 0xCERT advisory dated 2026-10-22 relays a researcher report that Swell swETH/rswETH admin keys appeared compromised, with unbacked NAV increases and malicious upgrade contracts deployed. Swell reportedly stated that no ETH left its contracts. Root cause was unconfirmed in that source. Attacker/IOC addresses are deliberately NOT catalogued as protocol addresses. Downstream control slices should re-verify the current admin and upgrade state."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Discovery only: fetched the Swell docs deployed-addresses page, the swETH Etherscan page, the docs contract-references index and a 0xCERT advisory, and catalogued 14 Ethereum addresses. Audits, GitHub artifacts, factory children and the proxy admin/multisig were not resolved."
+  },
+  "evidence": [
+    {
+      "url": "https://app.swellnetwork.io/",
+      "shows": "Probe: the website fetched successfully but returned only a JavaScript shell with no contract addresses (meta canonical https://swellnetwork.io/).",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://docs.swellnetwork.io/developers/deployed-addresses",
+      "shows": "Official deployed-addresses doc. The fetched default tab lists swETH 0xf951E335..., swETH Deposit Manager 0xb3D9cf8E..., swETH Node Operator Registry 0x46DdC39E..., earnETH boringVault 0x9Ed15383..., manager 0x69FC7002..., accountant 0x411c78BC..., teller 0x685aDb47..., rolesAuthority 0x1F5dddF6..., and SWELL token 0x0a6E7Ba5.... It also links the GitHub org (github.com/SwellNetwork) and forum (forum.swellnetwork.io). Page footer says 'Last updated 2 years ago'.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://docs.swellnetwork.io/developers/contract-references",
+      "shows": "Docs index for contract method references (swETH | LST, rswETH | LRT, Swell L2 Pre-Deposits). It contains no addresses itself. Sidebar links the GitHub org, forum and docs structure.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://etherscan.io/address/0xf951e335afb289353dc249e82926178eac7ded78",
+      "shows": "swETH proxy is tagged 'Swell Network: swETH Token'. It is a TransparentUpgradeableProxy (EIP-1967) with implementation 0xce95ba824ae9A4Df9B303C0bbf4D605BA2aFfbfC. There were 4 proxy upgrades; the latest, at block 19366309 (2024-03-05), is the active one. Contract creator is 'Swell Network: Deployer' 0x174ae6ebff5e678a1bee298e1ff7df799c7c1a08. ETH-out internal transfers go to 'Swell Network: Deposit Manager' 0xb3D9cf8E163bbc840195a97E81F8A34E295B8f39. rswETH token 0xFAe103DC9cf190eD75350761e95403b7b8aFa6c0 and SWELL token 0x0a6E7Ba5042B38349e437ec6Db6214AEC7B35676 appear in its holdings. An 'Add To Whitelist' call from 0x351D53F29678475c5092bDe20A24e7784e012075 was made on 2026-12-11. The page also shows the same address on Arbitrum and Base. The overview text calls swETH a non-custodial liquid staking token.",
+      "chain": "Ethereum",
+      "address": "0xf951E335afb289353dc249e82926178EaC7DEd78"
+    },
+    {
+      "url": "https://www.0xcert.com/advisory/0xCERT-2026-0262",
+      "shows": "Advisory dated 2026-10-22 relaying a researcher report (Spreek) that Swell swETH/rswETH admin keys appear compromised, with unbacked NAV increases and four malicious upgrade contracts. Swell said no ETH left the deposit/withdrawal contracts; root cause unconfirmed. The advisory lists attacker/IOC addresses, which are intentionally excluded from the address catalogue. Secondary source, not a primary Swell statement.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://www.swellnetwork.io/post/smart-contract-audit-completed-by-sigma-prime",
+      "shows": "Swell blog post (Apr 13, 2023): Sigma Prime completed a Swell audit that found 16 informational/low/medium issues, all resolved. Obtained as search-result body; the report PDF was not opened.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://github.com/sigp/public-audits",
+      "shows": "Sigma Prime public-audits index lists Swell reviews: Sept 2022 (commit 9c595ed, private repo), April 2023 (ab2f6af & 7ba12d7), and Feb 2024 'Review of Swell Barracuda Updates' (a95ea79). Obtained as search-result body; no report opened.",
+      "chain": "Ethereum"
+    }
+  ],
+  "unknowns": [
+    "D1: etherscan.io/searchHandler name-tag query not fetched (fetch budget exhausted); only the swETH address page's embedded tags (Swell label, Deposit Manager, Deployer) were observed.",
+    "D2: docs 'Deployed addresses' fetched body rendered only the first tab (ETH Liquid Staking plus Earn and Govern). The Liquid Restaking, BTC Liquid Staking and rSWELL tabs were not visible in the fetched body.",
+    "D3: https://docs.swellnetwork.io/swell/risks/smart-contract-audits failed to fetch (could not be accessed). No audit PDF was opened, so no in-scope address tables were extracted. Sigma Prime reports for Sept 2022, Apr 2023 and Feb 2024 are known only via the sigp/public-audits index. Cyfrin was also mentioned in a search snippet (proofofaudits.com) but is unverified.",
+    "D4: GitHub org https://github.com/SwellNetwork not walked, so there is no deployment artifacts file or commit SHA. protocol.github is unrecorded in the pinned context.",
+    "D5: Arbitrum and Base deployments of the swETH address (seen as balances in the Etherscan multichain panel) were not fetched or enumerated. A 0xCERT advisory also mentions Hyperliquid L1 (DeFiLlama listing). The Swellchain addresses on build.swellnetwork.io are out of the pinned chain scope and were not recorded.",
+    "D6: no factory children enumerated. Possible factories (VaultFactory, RegistryFactory) appear only in a search snippet (see D8 entries).",
+    "D8: snippet-only addresses, not eligible for admin_addresses. From a search snippet of the docs deployed-addresses page (older version): rswETH Deposit Manager 0x5e6342D8090665bE14eeB8154c8a87B7249a4889, rswETH Node Operator Registry 0xAae0B305B3F1edDE7B11b680d4FA9252F7a1c524, EigenPod 0x8d0B4dfCcc8B2A268486d9754b135d8aD1Ee7258, VaultFactory 0x981771292052c5f77B14A3BD4DF22e43a8B17bB0, Accountant 0x48DaCb0b938Aa6D5752ca2ea23CD8593FaFb3825, Keeper 0xc2a55871a713Fb98A6b60E2e76FC94021c9f182f, ReleaseRegistry 0x5bd444Ad23E02376F8fbbA47e3CC9D2caDB6c4F6, RegistryFactory 0x939f1cC163fDc38a77571019eb4Ad1794873bf8c, Registry 0xe5FCBdE076F36bB076170758F8E3AEC7412C5f91, Vault 0x8DB2350D78aBc13f5673A411D4700BCF87864dDE, Delayed Withdraw Auth 0xA9Bd691b166aAFCC9EF55aaBC1960825630558d6, Delayed Withdraw 0x805c6d95c9e707332215F42cb89f93752FFa55B8, withdrawLimitModule 0x4c86cb5CD701CBf2364f25ED9563Ff3D3d493C22, Tokenized Strategy 0x975304C676eB3dc86CD336138328E107A95EaA50.",
+    "D8: swEXIT (swETH withdrawal NFT, ERC-721) 0x48C11b86807627AF70a34662D4865cF854251663 seen only in a search snippet (Etherscan NFT page and an ERC-7730 registry PR). The swETH withdrawal-queue contract is likely this one but was not fetched.",
+    "D8: 'Swell Network: Simple Staking ERC20' 0x38D43a6Cb8DA0E855A42fB6b0733A0498531d774 and a contract 0x5C6392A69dc11f254457716c682F70e4B2ed7B05 created by the Swell deployer were seen only in search snippets. Neither was fetched.",
+    "D8: rswETH implementation (truncated 0x4796D939...9EC4e2362) and rswEXIT address were not obtained in full.",
+    "D7: proxy admin / ProxyAdmin contract for the swETH proxy, and the multisig/timelock holding admin and upgrade rights, were not identified. The TransparentUpgradeableProxy admin() read is not available through the fetched Etherscan page. The DeFiPunkd read API URL I tried was rejected because it was not pinned or allowlisted in this run.",
+    "D7: current admin/upgrade state after the Oct 2026 incident report is unknown. No primary Swell statement or post-mortem was fetched.",
+    "D2: voting token / governance mechanism not verified (docs governance page not fetched), so protocol_metadata.voting_token is left null. governance_forum is taken only from the docs page link.",
+    "D4: bug bounty URL and security contact not located in any fetched page."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/SwellNetwork"
+    ],
+    "docs_url": "https://docs.swellnetwork.io",
+    "audits": [
+      {
+        "firm": "Sigma Prime",
+        "url": "https://www.swellnetwork.io/post/smart-contract-audit-completed-by-sigma-prime",
+        "date": "2023-04"
+      },
+      {
+        "firm": "Sigma Prime",
+        "url": "https://github.com/sigp/public-audits",
+        "date": "2024-02"
+      }
+    ],
+    "governance_forum": "https://forum.swellnetwork.io/",
+    "deployed_contracts_doc": "https://docs.swellnetwork.io/developers/deployed-addresses",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0xf951E335afb289353dc249e82926178EaC7DEd78",
+        "role": "token (swETH, TransparentUpgradeableProxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xce95ba824ae9A4Df9B303C0bbf4D605BA2aFfbfC",
+        "role": "other (swETH current implementation behind proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xb3D9cf8E163bbc840195a97E81F8A34E295B8f39",
+        "role": "other (swETH Deposit Manager; holds ETH flows from swETH token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x46DdC39E780088B1B146Aba8cBBe15DC321A1A1d",
+        "role": "other (swETH Node Operator Registry)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xFAe103DC9cf190eD75350761e95403b7b8aFa6c0",
+        "role": "token (rswETH, proxy per Etherscan snippet)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x174Ae6eBFf5E678a1BeE298E1fF7dF799C7c1A08",
+        "role": "other (Swell Network: Deployer, creator of swETH proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x351D53F29678475c5092bDe20A24e7784e012075",
+        "role": "other (caller of Add To Whitelist on swETH, 2026-12-11; possible privileged operator, unverified)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x9Ed15383940CC380fAEF0a75edacE507cC775f22",
+        "role": "vault (earnETH boringVault token)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x69FC700226E9e12D8c5E46a4b50A78efB64F50C0",
+        "role": "other (earnETH manager)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x411c78BC8c36c3c66784514f28c56209e1DF2755",
+        "role": "oracle (earnETH accountant / rate provider)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x685aDb4797fb38D4Fc4a69750aa048B398160429",
+        "role": "other (earnETH teller)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x1F5dddF627C3796a589c6271b36A570f18d3a016",
+        "role": "other (earnETH rolesAuthority; access control, check owner)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x0a6E7Ba5042B38349e437ec6Db6214AEC7B35676",
+        "role": "token (SWELL governance token)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "upgradeable",
+    "about": "Swell lets users stake ETH to mint swETH, a liquid staking token that accrues staking rewards while remaining transferable. A companion restaking token, rswETH, is described as a liquid restaking token for restaked LSTs. Unstaking uses a withdrawal NFT (swEXIT) per a registry PR snippet. Swell also lists earnETH vault contracts and a SWELL token in its docs."
+  }
+}

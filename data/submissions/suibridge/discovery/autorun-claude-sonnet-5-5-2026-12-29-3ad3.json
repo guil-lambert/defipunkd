@@ -1,0 +1,176 @@
+{
+  "schema_version": 4,
+  "slug": "suibridge",
+  "slice": "discovery",
+  "snapshot_generated_at": "2026-09-28T12:50:39.847Z",
+  "prompt_version": 29,
+  "analysis_date": "2026-12-29",
+  "model": "claude-sonnet-5-5 (autorun)",
+  "chat_url": null,
+  "grading_basis": "mixed",
+  "grade": "unknown",
+  "headline": "9 Ethereum addresses catalogued: 1 bridge proxy, 1 implementation, 1 vault, limiter, config, committee (tentative), deployer, and 4 vault-held tokens; no deployment-doc, GitHub-artifact or audit-PDF walk completed.",
+  "short_headline": "9 contracts on Ethereum",
+  "rationale": {
+    "findings": [
+      {
+        "code": "D1",
+        "text": "Etherscan page for 0xda3bD1fE… carries the public name tag 'Sui: Bridge' and is an EIP-1967 proxy (ERC1967Proxy) with implementation 0xA60f2920…5dBb036C. The 'Similar Match' link on that page points to 0xee2d5247…5185b416f. The vault 0x312e67b4… was found through the proxy's internal-transaction table and is verified as BridgeVault. Etherscan's searchHandler was not fetched, and the only chain is Ethereum."
+      },
+      {
+        "code": "D2",
+        "text": "docs.sui.io 'Bridging Tokens' page lists the Ethereum mainnet bridge contract 0xda3bD1fE…, WETH, and the BridgeLimiter (0x12183b07…) and BridgeConfig (0x72d34fe8…) addresses in its prose. It has no dedicated per-chain deployments table, so this page is recorded as deployed_contracts_doc."
+      },
+      {
+        "code": "D3",
+        "text": "Not opened. The docs page links OtterSec and Zellic Sui Bridge v1 PDFs on github.com/sui-foundation/security-audits. protocol.audit_links was empty, and I did not fetch the PDFs."
+      },
+      {
+        "code": "D4",
+        "text": "The docs page links the Solidity source at github.com/MystenLabs/sui (bridge/evm). I could not fetch that tree (fetch allowlist rejection), so no deployment artifacts or commit SHA were obtained."
+      },
+      {
+        "code": "D5",
+        "text": "Only Ethereum is pinned. Etherscan's multichain panel shows small balances at the same address on other chains, but I found no evidence of Sui Bridge deployments there and did not catalogue them."
+      },
+      {
+        "code": "D6",
+        "text": "No factory contracts were identified. The bridge has a single vault, limiter, config and committee, not a pool factory."
+      },
+      {
+        "code": "D7",
+        "text": "Roles were assigned with the controlled vocabulary. All actor_class values are 'unknown' except where bytecode and ABI were read on Etherscan (proxy: ERC1967Proxy; vault: Ownable contract)."
+      },
+      {
+        "code": "D8",
+        "text": "Every address in admin_addresses traces to a fetched page: the Etherscan proxy page, the Etherscan BridgeVault page, or the docs.sui.io page. Truncated or snippet-only addresses are in unknowns."
+      }
+    ],
+    "steelman": null,
+    "verdict": "Walked docs.sui.io, the Etherscan proxy page and the Etherscan BridgeVault page, and catalogued 9 Ethereum addresses. GitHub, audit PDFs and the DeFiPunkd API could not be fetched, so the catalogue is incomplete."
+  },
+  "evidence": [
+    {
+      "url": "https://bridge.sui.io",
+      "shows": "Probe of protocol.website. It returned only page metadata (title 'Sui Bridge', description 'Seamlessly transfer assets across Ethereum and Sui') and no contract addresses.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://docs.sui.io/concepts/tokenomics/sui-bridging",
+      "shows": "Canonical docs page (redirects to docs.sui.io/onchain-finance/fungible-tokens/sui-bridging). It lists the Ethereum mainnet bridge contract 0xda3bD1fE1973470312db04551B65f401Bc8a92fD and WETH 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2. It names BridgeLimiter 0x12183b0796bbc4678999100e8c6c5715d5736767 (returned by limiter() on the bridge) and BridgeConfig 0x72d34fe82c71bf8120647518e5128e53106a1540. It links the MystenLabs/sui Solidity/Move/node source and the OtterSec and Zellic audit PDFs. It says Sui validators operate and govern the bridge through threshold voting-power signatures, and that Ethereum-side the SuiBridge contract moves deposits into a BridgeVault.",
+      "chain": "Ethereum"
+    },
+    {
+      "url": "https://etherscan.io/address/0xda3bd1fe1973470312db04551b65f401bc8a92fd",
+      "shows": "Name tag 'Sui: Bridge'. Contract is verified as ERC1967Proxy (EIP-1967) with implementation 0xA60f29201Aeae592d9aB95747Ae1cF425dBb036C and a single recorded upgrade (2024-09-23). Creator is 0xCa8d0B47f9a671aDaadcFddE9a6f6AcC0917839B. 'Similar Match' links to 0xee2d52477a7c1a7be0b0347dbe7e3b15185b416f. Implementation source includes SuiBridge.sol, CommitteeUpgradeable.sol, UUPSUpgradeable and PausableUpgradeable. Internal transactions show ETH flowing to vault 0x312e67b47A2A29AE200184949093D92369F80B53.",
+      "chain": "Ethereum",
+      "address": "0xda3bD1fE1973470312db04551B65f401Bc8a92fD"
+    },
+    {
+      "url": "https://etherscan.io/address/0x312e67b47A2A29AE200184949093D92369F80B53",
+      "shows": "Verified contract 'BridgeVault' (Ownable; ABI has owner, transferOwnership, renounceOwnership, transferERC20, transferETH, wETH). It is not a proxy. Constructor arg is WETH 0xC02aaA39…. Holdings at fetch time were about $29M, mainly LBTC (0x8236a87084f8b84306f72007f36f2618a5634494), WETH, WBTC (0x2260fac5e5542a773aa44fbcfedf7c193bc2c599) and USDT (0xdac17f958d2ee523a2206206994597c13d831ec7). Creator is 0xCa8d0B47f9a671aDaadcFddE9a6f6AcC0917839B. The owner() value was not read.",
+      "chain": "Ethereum",
+      "address": "0x312e67b47A2A29AE200184949093D92369F80B53"
+    }
+  ],
+  "unknowns": [
+    "D1: Etherscan searchHandler name-tag search was not fetched. Only the tagged proxy page and neighbours reachable from it were read.",
+    "D2: docs.sui.io has no dedicated per-chain deployments table. The committee address is not listed on the fetched docs page.",
+    "D3: OtterSec and Zellic audit PDFs (linked from docs.sui.io) were not opened, so no audit-era addresses were extracted and audit dates are unverified.",
+    "D4: github.com/MystenLabs/sui/tree/main/bridge/evm was rejected by the fetch allowlist. No deployment artifact files or commit SHA were obtained.",
+    "D5: chain Ethereum: only one chain is pinned. Etherscan's multichain panel shows balances at the same address on Arbitrum, Base, BSC, Optimism and Linea, but no Sui Bridge deployment was confirmed there, so none are catalogued.",
+    "D6: no factory identified. Not applicable beyond the single vault, limiter and committee.",
+    "D7: owner() of BridgeVault 0x312e67b4… and the admin/owner of the committee, limiter and config were not read. The defipunkd /api/contract/read and /address/ URLs were rejected by the fetch allowlist, as the addresses come from non-defipunkd sources. Next run should read owner() on the vault, committee() and limiter() on the proxy, and committee/config ownership.",
+    "D7: the actor_class of the deployer 0xCa8d0B47… (EOA or contract) was not determined.",
+    "D8: a GitHub issue snippet from the ethereum/pq-chain-analysis repo (search result only, not fetched) calls 0xee2d5247 the live bridge committee. It also names a second, apparently separate bridge set with only truncated addresses (committee 0x6ca573c3, bridge 0x06b96bf0, vault 0x2f7d56e2, limiter 0xb5a1bbdb). Full addresses were not obtained and the relationship to the official Sui Bridge is unverified, so these are not in admin_addresses.",
+    "D8: the BridgeLimiter and BridgeConfig addresses come only from docs.sui.io prose. Their Etherscan pages were rejected by the fetch allowlist, so their bytecode and labels are unverified.",
+    "Profile-offchain: GitHub, security contact, bug bounty URL and governance forum were not located or fetched in this run. A governance forum and voting token are not applicable, since the docs say validator voting governs the bridge."
+  ],
+  "protocol_metadata": {
+    "github": [
+      "https://github.com/MystenLabs/sui"
+    ],
+    "docs_url": "https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging",
+    "audits": [
+      {
+        "firm": "OtterSec",
+        "url": "https://github.com/sui-foundation/security-audits/blob/main/docs/Sui_bridge_v1_OtterSec.pdf"
+      },
+      {
+        "firm": "Zellic",
+        "url": "https://github.com/sui-foundation/security-audits/blob/main/docs/Sui_Bridge_v1_Zellic.pdf"
+      }
+    ],
+    "deployed_contracts_doc": "https://docs.sui.io/onchain-finance/fungible-tokens/sui-bridging",
+    "admin_addresses": [
+      {
+        "chain": "Ethereum",
+        "address": "0xda3bD1fE1973470312db04551B65f401Bc8a92fD",
+        "role": "other (SuiBridge entry point, EIP-1967 proxy)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xA60f29201Aeae592d9aB95747Ae1cF425dBb036C",
+        "role": "other (SuiBridge implementation behind proxy 0xda3bD1fE…)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x312e67b47A2A29AE200184949093D92369F80B53",
+        "role": "vault (BridgeVault, Ownable, holds locked assets)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x12183b0796bbc4678999100e8c6c5715d5736767",
+        "role": "other (BridgeLimiter per docs.sui.io; sets Sui-to-Ethereum limits)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x72d34fe82c71bf8120647518e5128e53106a1540",
+        "role": "other (BridgeConfig per docs.sui.io; token prices)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xee2d52477a7c1a7be0b0347dbe7e3b15185b416f",
+        "role": "other (tentative BridgeCommittee; Etherscan 'Similar Match' ERC1967Proxy link from the bridge proxy page, unverified)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xCa8d0B47f9a671aDaadcFddE9a6f6AcC0917839B",
+        "role": "other (contract creator/deployer of bridge proxy and vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+        "role": "token (WETH, bridged asset)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x8236a87084f8b84306f72007f36f2618a5634494",
+        "role": "token (LBTC held in vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "role": "token (WBTC held in vault)",
+        "actor_class": "unknown"
+      },
+      {
+        "chain": "Ethereum",
+        "address": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+        "role": "token (USDT held in vault)",
+        "actor_class": "unknown"
+      }
+    ],
+    "upgradeability": "mixed",
+    "about": "Sui Bridge is the native lock-and-mint bridge between Ethereum and Sui. Users deposit ETH, WETH, WBTC, LBTC or USDT into the SuiBridge contract on Ethereum, which moves them into a BridgeVault. A bridged coin is then minted on Sui, and bridging back burns it on Sui and releases the original tokens from the vault. Sui validators sign transfers by threshold voting power and vote on governance, and a global limiter caps 24-hour outflows."
+  }
+}
